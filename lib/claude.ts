@@ -84,3 +84,43 @@ export async function generateInterpretation(
 
   return JSON.parse(textBlock.text) as InterpretationResult;
 }
+
+/**
+ * 클러스터의 대표 상징/감정 톤을 바탕으로 한두 문장짜리 인사이트를 생성한다.
+ */
+export async function generateClusterInsight(
+  representativeElements: string[],
+  dominantEmotionTone: string,
+  size: number,
+): Promise<string> {
+  const response = await anthropic.messages.create({
+    model: "claude-opus-5",
+    max_tokens: 512,
+    thinking: { type: "disabled" },
+    output_config: { effort: "low" },
+    system:
+      "당신은 꿈 패턴 분석가입니다. 주어진 클러스터의 대표 상징과 감정 톤을 바탕으로, " +
+      "사용자에게 도움이 될 만한 통찰을 한두 문장으로 담백하게 작성하세요. 과장하거나 " +
+      "단정적으로 예언하듯 말하지 말고, 반복되는 패턴이 무엇을 의미할 수 있는지 설명하세요.",
+    messages: [
+      {
+        role: "user",
+        content:
+          `이 클러스터는 총 ${size}개의 꿈 기록으로 구성되어 있습니다.\n` +
+          `대표 상징/요소: ${representativeElements.join(", ")}\n` +
+          `대표 감정 톤: ${dominantEmotionTone}`,
+      },
+    ],
+  });
+
+  if (response.stop_reason === "refusal") {
+    throw new Error("Claude가 해당 요청에 대한 인사이트 생성을 거부했습니다.");
+  }
+
+  const textBlock = response.content.find((block) => block.type === "text");
+  if (!textBlock || textBlock.type !== "text") {
+    throw new Error("Claude 응답에서 텍스트 블록을 찾을 수 없습니다.");
+  }
+
+  return textBlock.text;
+}
