@@ -1,0 +1,81 @@
+import Anthropic from "@anthropic-ai/sdk";
+import type { SymbolMatch } from "./rag";
+
+const anthropic = new Anthropic();
+
+const EMOTION_TONES = [
+  "평온",
+  "설렘",
+  "슬픔",
+  "불안",
+  "혼란",
+  "악몽",
+] as const;
+
+export interface InterpretationResult {
+  interpretation: string;
+  elements: string[];
+  emotion_tone: (typeof EMOTION_TONES)[number];
+}
+
+/**
+ * RAG로 검색된 symbol_dictionary 근거를 바탕으로 꿈 해석을 생성한다.
+ * 근거가 빈약한 답변을 피하기 위해 상징 검색 결과를 시스템 프롬프트에 명시하고
+ * output_config.format으로 응답 스키마를 강제한다.
+ */
+export async function generateInterpretation(
+  dreamText: string,
+  symbols: SymbolMatch[],
+): Promise<InterpretationResult> {
+  const symbolContext = symbols.length
+    ? symbols
+        .map(
+          (s) =>
+            `- ${s.symbol}\n  전통 해몽: ${s.traditional_meaning}\n  심리학적 해석: ${s.psychological_meaning}`,
+        )
+        .join("\n")
+    : "(관련 상징 없음)";
+
+  const response = await anthropic.messages.create({
+    model: "claude-opus-5",
+    max_tokens: 2048,
+    thinking: { type: "disabled" },
+    output_config: {
+      effort: "medium",
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: {
+            interpretation: { type: "string" },
+            elements: { type: "array", items: { type: "string" } },
+            emotion_tone: { type: "string", enum: EMOTION_TONES },
+          },
+          required: ["interpretation", "elements", "emotion_tone"],
+          additionalProperties: false,
+        },
+      },
+    },
+    system:
+      "당신은 꿈 해몽 전문가입니다. 아래 제공되는 '상징 사전 검색 결과'를 근거로 삼아 사용자의 꿈을 해석하세요. " +
+      "검색 결과에 없는 내용은 지어내지 말고, 제공된 상징 정보를 우선적으로 인용해 해석에 반영하세요. " +
+      "elements는 꿈에 등장한 핵심 상징/사물/행동을 나열하고, emotion_tone은 꿈 전체의 정서적 톤을 하나로 분류하세요.",
+    messages: [
+      {
+        role: "user",
+        content: `꿈 내용: "${dreamText}"\n\n상징 사전 검색 결과:\n${symbolContext}`,
+      },
+    ],
+  });
+
+  if (response.stop_reason === "refusal") {
+    throw new Error("Claude가 해당 요청에 대한 해석 생성을 거부했습니다.");
+  }
+
+  const textBlock = response.content.find((block) => block.type === "text");
+  if (!textBlock || textBlock.type !== "text") {
+    throw new Error("Claude 응답에서 텍스트 블록을 찾을 수 없습니다.");
+  }
+
+  return JSON.parse(textBlock.text) as InterpretationResult;
+}
