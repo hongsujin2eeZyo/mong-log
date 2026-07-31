@@ -18,7 +18,9 @@ export const NEGATIVE_EMOTION_TONES: ReadonlyArray<
 > = ["슬픔", "불안", "혼란", "악몽"];
 
 export interface InterpretationResult {
-  interpretation: string;
+  title: string;
+  traditional_interpretation: string;
+  psychological_interpretation: string;
   elements: string[];
   emotion_tone: (typeof EMOTION_TONES)[number];
 }
@@ -52,11 +54,19 @@ export async function generateInterpretation(
         schema: {
           type: "object",
           properties: {
-            interpretation: { type: "string" },
+            title: { type: "string" },
+            traditional_interpretation: { type: "string" },
+            psychological_interpretation: { type: "string" },
             elements: { type: "array", items: { type: "string" } },
             emotion_tone: { type: "string", enum: EMOTION_TONES },
           },
-          required: ["interpretation", "elements", "emotion_tone"],
+          required: [
+            "title",
+            "traditional_interpretation",
+            "psychological_interpretation",
+            "elements",
+            "emotion_tone",
+          ],
           additionalProperties: false,
         },
       },
@@ -64,6 +74,8 @@ export async function generateInterpretation(
     system:
       "당신은 꿈 해몽 전문가입니다. 아래 제공되는 '상징 사전 검색 결과'를 근거로 삼아 사용자의 꿈을 해석하세요. " +
       "검색 결과에 없는 내용은 지어내지 말고, 제공된 상징 정보를 우선적으로 인용해 해석에 반영하세요. " +
+      "title은 꿈 내용을 함축한 시적이고 짧은 제목(15자 내외, 예: '푸른 숲을 유영하는 거대한 고래의 꿈')으로 작성하세요. " +
+      "traditional_interpretation은 전통 해몽 관점의 해석 문단, psychological_interpretation은 심리학적 관점의 해석 문단으로 나눠 각각 작성하세요. " +
       "elements는 꿈에 등장한 핵심 상징/사물/행동을 나열하고, emotion_tone은 꿈 전체의 정서적 톤을 하나로 분류하세요.",
     messages: [
       {

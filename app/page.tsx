@@ -1,23 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { BottomNav } from "@/components/BottomNav";
 import { ensureAnonymousSession } from "@/lib/auth-client";
+import {
+  RESULT_STORAGE_KEY,
+  type InterpretResult,
+} from "@/lib/dream-result";
 
-interface InterpretSource {
-  symbol: string;
-  traditional_meaning: string;
-  psychological_meaning: string;
-}
-
-interface InterpretResponse {
-  interpretation: string;
-  elements: string[];
-  emotion_tone: string;
-  interpretation_sources: InterpretSource[];
-  dream_id: string | null;
-  saved: boolean;
-  save_error?: string;
+interface InterpretResponse extends InterpretResult {
   error?: string;
 }
 
@@ -37,6 +31,7 @@ function parseCharacterTags(input: string): string[] {
 }
 
 export default function Home() {
+  const router = useRouter();
   const particleContainerRef = useRef<HTMLDivElement>(null);
 
   const [dreamText, setDreamText] = useState("");
@@ -46,7 +41,6 @@ export default function Home() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<InterpretResponse | null>(null);
 
   // 떠다니는 별빛 파티클 배경 효과
   useEffect(() => {
@@ -96,7 +90,6 @@ export default function Home() {
     }
 
     setLoading(true);
-    setResult(null);
 
     try {
       const session = await ensureAnonymousSession();
@@ -121,7 +114,8 @@ export default function Home() {
         throw new Error(data.error ?? "해석 생성에 실패했습니다.");
       }
 
-      setResult(data);
+      sessionStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(data));
+      router.push("/result");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.",
@@ -144,53 +138,7 @@ export default function Home() {
       </div>
       <div ref={particleContainerRef} className="fixed inset-0 -z-10" />
 
-      {/* 상단 앱바 */}
-      <header className="sticky top-0 z-50 bg-surface/10 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_32px_0_rgba(192,193,255,0.1)] w-full">
-        <div className="flex justify-between items-center w-full px-margin-desktop py-unit max-w-[1200px] mx-auto">
-          <div className="flex items-center gap-2.5">
-            <span className="font-headline-lg text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-fixed-dim to-secondary tracking-tight">
-              Mong-log
-            </span>
-          </div>
-          <nav className="hidden md:flex gap-stack-md">
-            <Link
-              className="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md"
-              href="/"
-            >
-              꿈 기록
-            </Link>
-            <Link
-              className="text-on-surface-variant/70 font-medium hover:text-primary transition-colors font-label-md text-label-md"
-              href="/dreams"
-            >
-              꿈 목록
-            </Link>
-            <Link
-              className="text-on-surface-variant/70 font-medium hover:text-primary transition-colors font-label-md text-label-md"
-              href="/patterns"
-            >
-              패턴 분석
-            </Link>
-            <Link
-              className="text-on-surface-variant/70 font-medium hover:text-primary transition-colors font-label-md text-label-md"
-              href="/report"
-            >
-              월간 리포트
-            </Link>
-            <a
-              className="text-on-surface-variant/70 font-medium hover:text-primary transition-colors font-label-md text-label-md"
-              href="#"
-            >
-              꿈 사전
-            </a>
-          </nav>
-          <div className="flex items-center gap-4">
-            <button className="material-symbols-outlined text-primary hover:bg-white/5 transition-all duration-300 p-2 rounded-full scale-95 active:scale-90">
-              account_circle
-            </button>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* 히어로 */}
       <section className="mt-stack-lg text-center px-4 max-w-[1200px]">
@@ -304,48 +252,6 @@ export default function Home() {
           </div>
         </div>
 
-        {result && (
-          <div className="mt-stack-md glass-panel rounded-xl p-stack-md bg-white/5 backdrop-blur-xl border border-white/10">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="material-symbols-outlined text-secondary">
-                auto_stories
-              </span>
-              <h2 className="font-headline-md text-headline-md text-primary">
-                해석 결과
-              </h2>
-              <span className="ml-auto px-3 py-1 rounded-full bg-secondary/20 text-secondary font-label-sm text-label-sm">
-                {result.emotion_tone}
-              </span>
-            </div>
-            <p className="text-on-surface font-body-md text-body-md whitespace-pre-line mb-stack-sm">
-              {result.interpretation}
-            </p>
-            {result.elements.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-stack-sm">
-                {result.elements.map((el) => (
-                  <span
-                    key={el}
-                    className="px-3 py-1 rounded-full bg-primary/10 text-primary-fixed-dim font-label-sm text-label-sm"
-                  >
-                    #{el}
-                  </span>
-                ))}
-              </div>
-            )}
-            {result.interpretation_sources.length > 0 && (
-              <p className="text-on-surface-variant/60 font-label-sm text-label-sm">
-                근거:{" "}
-                {result.interpretation_sources.map((s) => s.symbol).join(", ")}
-              </p>
-            )}
-            {!result.saved && (
-              <p className="mt-2 text-on-surface-variant/50 font-label-sm text-label-sm">
-                (이번 기록은 저장되지 않았습니다)
-              </p>
-            )}
-          </div>
-        )}
-
         <div className="mt-stack-lg grid grid-cols-1 md:grid-cols-3 gap-4 mb-stack-lg">
           <div className="md:col-span-2 glass-panel p-stack-sm rounded-xl flex items-center gap-4 hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10">
             <div className="w-16 h-16 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
@@ -371,76 +277,8 @@ export default function Home() {
         </div>
       </main>
 
-      {/* 모바일 하단 내비게이션 */}
-      <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 md:hidden bg-surface-container/20 backdrop-blur-2xl border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] rounded-t-xl">
-        <div className="flex flex-col items-center justify-center text-primary-fixed-dim scale-110">
-          <span
-            className="material-symbols-outlined"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            bedtime
-          </span>
-          <span className="font-label-sm text-label-sm">홈</span>
-        </div>
-        <Link
-          href="/dreams"
-          className="flex flex-col items-center justify-center text-on-surface-variant/50 hover:text-primary/80 transition-all"
-        >
-          <span className="material-symbols-outlined">edit_note</span>
-          <span className="font-label-sm text-label-sm">기록</span>
-        </Link>
-        <Link
-          href="/patterns"
-          className="flex flex-col items-center justify-center text-on-surface-variant/50 hover:text-primary/80 transition-all"
-        >
-          <span className="material-symbols-outlined">insights</span>
-          <span className="font-label-sm text-label-sm">분석</span>
-        </Link>
-        <a
-          href="#"
-          className="flex flex-col items-center justify-center text-on-surface-variant/50 hover:text-primary/80 transition-all"
-        >
-          <span className="material-symbols-outlined">auto_stories</span>
-          <span className="font-label-sm text-label-sm">사전</span>
-        </a>
-        <a
-          href="#"
-          className="flex flex-col items-center justify-center text-on-surface-variant/50 hover:text-primary/80 transition-all"
-        >
-          <span className="material-symbols-outlined">person</span>
-          <span className="font-label-sm text-label-sm">프로필</span>
-        </a>
-      </nav>
-
-      {/* 푸터 */}
-      <footer className="p-stack-lg bg-surface-container-lowest border-t border-white/5 flex flex-col items-center gap-4 w-full text-center mt-stack-lg pb-32 md:pb-stack-lg">
-        <div className="font-headline-md text-headline-md text-primary font-bold">
-          MongLog
-        </div>
-        <div className="flex gap-stack-md flex-wrap justify-center">
-          <a
-            className="text-on-surface-variant hover:text-primary hover:underline transition-all font-label-sm text-label-sm"
-            href="#"
-          >
-            이용약관
-          </a>
-          <a
-            className="text-on-surface-variant hover:text-primary hover:underline transition-all font-label-sm text-label-sm"
-            href="#"
-          >
-            개인정보처리방침
-          </a>
-          <a
-            className="text-on-surface-variant hover:text-primary hover:underline transition-all font-label-sm text-label-sm"
-            href="#"
-          >
-            문의하기
-          </a>
-        </div>
-        <p className="text-on-surface-variant font-body-md text-body-md opacity-80">
-          © 2026 MongLog (몽로그). 당신의 무의식을 기록하세요.
-        </p>
-      </footer>
+      <BottomNav />
+      <Footer />
     </div>
   );
 }

@@ -22,6 +22,8 @@ export async function POST(request: NextRequest) {
       traditional_meaning: s.traditional_meaning,
       psychological_meaning: s.psychological_meaning,
     }));
+    // dreams.interpretation은 단일 텍스트 컬럼이라 두 관점을 하나로 합쳐 저장한다.
+    const combinedInterpretation = `${result.traditional_interpretation}\n\n${result.psychological_interpretation}`;
 
     // Authorization 헤더에 액세스 토큰(익명 인증 포함)이 있으면 그 사용자 권한으로
     // 스코핑된 클라이언트를 쓴다 - RLS의 "본인 기록" 정책을 그대로 통과시키기 위함.
@@ -38,7 +40,7 @@ export async function POST(request: NextRequest) {
         mood: mood ?? null,
         memory_vividness: memory_vividness ?? null,
         character_tags: character_tags ?? null,
-        interpretation: result.interpretation,
+        interpretation: combinedInterpretation,
         interpretation_sources: interpretationSources,
         elements: result.elements,
         emotion_tone: result.emotion_tone,
@@ -54,7 +56,9 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({
-      interpretation: result.interpretation,
+      title: result.title,
+      traditional_interpretation: result.traditional_interpretation,
+      psychological_interpretation: result.psychological_interpretation,
       elements: result.elements,
       emotion_tone: result.emotion_tone,
       interpretation_sources: interpretationSources,
