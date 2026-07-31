@@ -43,9 +43,20 @@ async function main() {
 
   console.log(`총 ${symbols.length}개 상징 시딩 시작...`);
 
+  // 재시딩 시 중복 삽입을 막기 위해 기존 데이터를 비우고 새로 채운다
+  const { error: deleteError } = await supabase
+    .from("symbol_dictionary")
+    .delete()
+    .neq("symbol", "__never_matches__");
+  if (deleteError) {
+    console.error("❌ 기존 데이터 삭제 실패:", deleteError.message);
+    process.exit(1);
+  }
+
   for (const item of symbols) {
-    // 검색 품질을 위해 상징명 + 두 의미를 합쳐서 임베딩
-    const combinedText = `${item.symbol}. 전통 해몽: ${item.traditional_meaning}. 심리학적 해석: ${item.psychological_meaning}`;
+    // 검색 품질을 위해 상징명 + 실사용 문장 형태(aliases) + 두 의미를 합쳐서 임베딩
+    const aliasText = item.aliases?.length ? item.aliases.join(", ") : "";
+    const combinedText = `${item.symbol}${aliasText ? ` (${aliasText})` : ""}. 전통 해몽: ${item.traditional_meaning}. 심리학적 해석: ${item.psychological_meaning}`;
     const embedding = await embed(combinedText);
 
     const { error } = await supabase.from("symbol_dictionary").insert({
