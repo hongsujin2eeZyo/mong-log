@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchSymbols } from "@/lib/rag";
 import { generateInterpretation } from "@/lib/claude";
-import { supabase } from "@/lib/supabase";
+import { getScopedSupabase } from "@/lib/supabase";
 
 export async function POST(request: NextRequest) {
   const { dreamText, mood, memory_vividness, character_tags, is_demo } =
@@ -23,9 +23,17 @@ export async function POST(request: NextRequest) {
       psychological_meaning: s.psychological_meaning,
     }));
 
-    const { data: saved, error: saveError } = await supabase
+    // Authorization 헤더에 액세스 토큰(익명 인증 포함)이 있으면 그 사용자 권한으로
+    // 스코핑된 클라이언트를 쓴다 - RLS의 "본인 기록" 정책을 그대로 통과시키기 위함.
+    const db = getScopedSupabase(request);
+    const {
+      data: { user },
+    } = await db.auth.getUser();
+
+    const { data: saved, error: saveError } = await db
       .from("dreams")
       .insert({
+        user_id: user?.id ?? null,
         content: dreamText,
         mood: mood ?? null,
         memory_vividness: memory_vividness ?? null,

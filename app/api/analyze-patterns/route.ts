@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { NextRequest, NextResponse } from "next/server";
+import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 import { generateClusterInsight } from "@/lib/claude";
 
@@ -25,8 +25,9 @@ function mostFrequent(values: string[], topN: number): string[] {
     .map(([value]) => value);
 }
 
-export async function POST() {
-  const { data, error } = await supabase
+export async function POST(request: NextRequest) {
+  const db = getScopedSupabase(request);
+  const { data, error } = await db
     .from("dreams")
     .select("id, elements, emotion_tone, embedding")
     .not("embedding", "is", null);

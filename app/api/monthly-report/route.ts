@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 
 interface DreamRow {
@@ -98,7 +98,8 @@ export async function GET(request: NextRequest) {
   from.setDate(from.getDate() - days);
   const to = new Date();
 
-  const { data, error } = await supabase
+  const db = getScopedSupabase(request);
+  const { data, error } = await db
     .from("dreams")
     .select("created_at, memory_vividness, character_tags, emotion_tone, embedding")
     .gte("created_at", from.toISOString())
