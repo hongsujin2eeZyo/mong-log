@@ -44,7 +44,6 @@ app/
 ├── dreams/page.tsx        # 기록 목록
 ├── patterns/page.tsx      # 패턴 분석 (클러스터링 + 시각화)
 ├── report/page.tsx        # 월간 리포트
-├── demo/page.tsx          # 발표 데모 모드
 ├── login/page.tsx         # 로그인/회원가입
 ├── auth/callback/route.ts # 소셜 로그인 콜백
 └── api/
