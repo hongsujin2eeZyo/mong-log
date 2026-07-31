@@ -20,7 +20,7 @@ export function Header() {
           href="/"
           className="font-headline-lg text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-fixed-dim to-secondary tracking-tight"
         >
-          Mong-log
+          MongLog
         </Link>
         <nav className="hidden md:flex gap-stack-md">
           {NAV_LINKS.map((link) => {

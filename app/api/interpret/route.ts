@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
       .from("dreams")
       .insert({
         user_id: user?.id ?? null,
+        title: result.title,
         content: dreamText,
         mood: mood ?? null,
         memory_vividness: memory_vividness ?? null,

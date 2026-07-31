@@ -10,8 +10,7 @@ import {
   type InterpretResult,
 } from "@/lib/dream-result";
 import { ensureAnonymousSession } from "@/lib/auth-client";
-
-const NEGATIVE_EMOTION_TONES = ["슬픔", "불안", "혼란", "악몽"];
+import { NEGATIVE_EMOTION_TONES } from "@/lib/emotion-tones";
 
 interface RecommendedVideo {
   videoId: string;
@@ -42,7 +41,10 @@ export default function ResultPage() {
   }, []);
 
   useEffect(() => {
-    if (!result || !NEGATIVE_EMOTION_TONES.includes(result.emotion_tone)) {
+    if (
+      !result ||
+      !(NEGATIVE_EMOTION_TONES as readonly string[]).includes(result.emotion_tone)
+    ) {
       return;
     }
 
@@ -99,7 +101,9 @@ export default function ResultPage() {
     );
   }
 
-  const isNegative = NEGATIVE_EMOTION_TONES.includes(result.emotion_tone);
+  const isNegative = (NEGATIVE_EMOTION_TONES as readonly string[]).includes(
+    result.emotion_tone,
+  );
 
   return (
     <div className="bg-surface text-on-surface font-body-md min-h-screen flex flex-col">
