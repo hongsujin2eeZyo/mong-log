@@ -15,6 +15,7 @@ interface DreamRow {
   interpretation: string | null;
   elements: string[] | null;
   emotion_tone: string | null;
+  memory_vividness: number | null;
   image_url: string | null;
   created_at: string;
 }
@@ -27,6 +28,18 @@ const TONE_ICONS: Record<string, string> = {
   혼란: "help",
   악몽: "dark_mode",
 };
+
+const MOOD_LABELS: Record<string, { label: string; icon: string }> = {
+  평온: { label: "매우 좋음", icon: "sentiment_very_satisfied" },
+  설렘: { label: "좋음", icon: "sentiment_satisfied" },
+  슬픔: { label: "우울함", icon: "sentiment_dissatisfied" },
+  불안: { label: "불안함", icon: "sentiment_neutral" },
+  혼란: { label: "혼란스러움", icon: "sentiment_neutral" },
+  악몽: { label: "매우 나쁨", icon: "sentiment_very_dissatisfied" },
+};
+
+const DREAM_SELECT_COLUMNS =
+  "id, title, content, interpretation, elements, emotion_tone, memory_vividness, image_url, created_at";
 
 const PAGE_SIZE = 10;
 
@@ -62,9 +75,7 @@ export default function DreamsPage() {
 
       const { data, error } = await supabase
         .from("dreams")
-        .select(
-          "id, title, content, interpretation, elements, emotion_tone, image_url, created_at",
-        )
+        .select(DREAM_SELECT_COLUMNS)
         .eq("user_id", uid)
         .order("created_at", { ascending: false })
         .range(0, PAGE_SIZE - 1);
@@ -89,9 +100,7 @@ export default function DreamsPage() {
     setLoadingMore(true);
     const { data, error } = await supabase
       .from("dreams")
-      .select(
-        "id, title, content, interpretation, elements, emotion_tone, image_url, created_at",
-      )
+      .select(DREAM_SELECT_COLUMNS)
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .range(dreams.length, dreams.length + PAGE_SIZE - 1);
@@ -103,20 +112,33 @@ export default function DreamsPage() {
     setLoadingMore(false);
   }
 
-  const dreamDays = useMemo(() => {
-    const set = new Set<string>();
-    dreams?.forEach((d) => set.add(dayKey(d.created_at)));
-    return set;
-  }, [dreams]);
+  const toneFilteredDreams = useMemo(() => {
+    if (!dreams) return [];
+    return selectedTone
+      ? dreams.filter((d) => d.emotion_tone === selectedTone)
+      : dreams;
+  }, [dreams, selectedTone]);
+
+  const dreamsByDay = useMemo(() => {
+    const map = new Map<string, DreamRow[]>();
+    toneFilteredDreams.forEach((d) => {
+      const key = dayKey(d.created_at);
+      const list = map.get(key) ?? [];
+      list.push(d);
+      map.set(key, list);
+    });
+    return map;
+  }, [toneFilteredDreams]);
 
   const filteredDreams = useMemo(() => {
-    if (!dreams) return [];
-    return dreams.filter((d) => {
-      if (selectedTone && d.emotion_tone !== selectedTone) return false;
-      if (selectedDate && dayKey(d.created_at) !== selectedDate) return false;
-      return true;
-    });
-  }, [dreams, selectedTone, selectedDate]);
+    return selectedDate
+      ? toneFilteredDreams.filter((d) => dayKey(d.created_at) === selectedDate)
+      : toneFilteredDreams;
+  }, [toneFilteredDreams, selectedDate]);
+
+  const selectedDayDream = selectedDate
+    ? (dreamsByDay.get(selectedDate)?.[0] ?? null)
+    : null;
 
   const calendar = useMemo(() => {
     const base = new Date();
@@ -141,7 +163,11 @@ export default function DreamsPage() {
     <div className="bg-surface text-on-surface font-body-md min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-grow w-full max-w-3xl mx-auto px-4 py-stack-lg relative">
+      <main
+        className={`flex-grow w-full mx-auto px-4 py-stack-lg relative ${
+          view === "calendar" ? "max-w-6xl" : "max-w-3xl"
+        }`}
+      >
         <div className="mb-stack-lg">
           <h2 className="font-headline-lg text-headline-lg text-on-surface mb-2">
             기록된 꿈의 여정
@@ -213,7 +239,7 @@ export default function DreamsPage() {
           ))}
         </div>
 
-        {selectedDate && (
+        {view === "list" && selectedDate && (
           <div className="mb-stack-sm flex items-center gap-2">
             <span className="font-label-sm text-label-sm text-on-surface-variant">
               {selectedDate} 날짜로 필터링됨
@@ -229,65 +255,225 @@ export default function DreamsPage() {
         )}
 
         {view === "calendar" && (
-          <div className="glass-panel p-6 rounded-xl mb-stack-sm bg-white/5 backdrop-blur-xl border border-white/10">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-headline-md text-headline-md text-on-surface">
-                {calendar.year}년 {calendar.month + 1}월
-              </h3>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCalendarMonthOffset((v) => v - 1)}
-                  className="material-symbols-outlined p-2 hover:bg-white/5 rounded-full transition-colors"
-                >
-                  chevron_left
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCalendarMonthOffset((v) => v + 1)}
-                  className="material-symbols-outlined p-2 hover:bg-white/5 rounded-full transition-colors"
-                >
-                  chevron_right
-                </button>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-stack-sm">
+            {/* 달력 */}
+            <div className="lg:col-span-8">
+              <div className="glass-panel rounded-xl p-stack-md bg-white/5 backdrop-blur-xl border border-white/10">
+                <div className="flex items-center justify-between mb-stack-md">
+                  <div className="flex items-center gap-4">
+                    <h3 className="font-headline-md text-headline-md text-primary">
+                      {calendar.year}년 {calendar.month + 1}월
+                    </h3>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCalendarMonthOffset((v) => v - 1)}
+                        className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors"
+                      >
+                        chevron_left
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalendarMonthOffset((v) => v + 1)}
+                        className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors"
+                      >
+                        chevron_right
+                      </button>
+                    </div>
+                  </div>
+                  {calendarMonthOffset !== 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setCalendarMonthOffset(0)}
+                      className="flex items-center gap-2 text-primary font-label-md text-label-md hover:underline"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        today
+                      </span>
+                      이번 달로 이동
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-7 gap-px bg-white/5 rounded-lg overflow-hidden border border-white/5">
+                  {["일", "월", "화", "수", "목", "금", "토"].map((w) => (
+                    <div
+                      key={w}
+                      className="bg-surface-container py-3 text-center text-on-surface-variant font-label-md"
+                    >
+                      {w}
+                    </div>
+                  ))}
+                  {calendar.cells.map((cell, i) => {
+                    if (cell.day === null) {
+                      return <div key={i} className="bg-surface/30 h-24 sm:h-32" />;
+                    }
+                    const dayDreams = cell.key ? dreamsByDay.get(cell.key) : undefined;
+                    const first = dayDreams?.[0];
+                    const isSelected = cell.key === selectedDate;
+                    return (
+                      <button
+                        type="button"
+                        key={cell.key}
+                        disabled={!first}
+                        onClick={() => setSelectedDate(cell.key)}
+                        className={`relative group h-24 sm:h-32 p-3 text-left border border-white/5 transition-colors ${
+                          isSelected
+                            ? "bg-primary/10 ring-2 ring-primary"
+                            : first
+                              ? "bg-surface/50 hover:bg-white/5 cursor-pointer"
+                              : "bg-surface/50 cursor-default"
+                        }`}
+                      >
+                        <span
+                          className={`font-label-md ${isSelected ? "text-primary font-bold" : "text-on-surface-variant"}`}
+                        >
+                          {cell.day}
+                        </span>
+                        {first && (
+                          <div className="mt-2 flex flex-col items-center gap-1">
+                            <span
+                              className="material-symbols-outlined text-primary text-lg"
+                              style={{
+                                filter:
+                                  "drop-shadow(0 0 4px rgba(192, 193, 255, 0.8))",
+                              }}
+                            >
+                              {TONE_ICONS[first.emotion_tone ?? ""] ?? "cloud"}
+                            </span>
+                          </div>
+                        )}
+                        {first && (
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 hidden group-hover:block z-20">
+                            <div className="glass-panel p-3 rounded-lg text-xs shadow-2xl border border-primary/20 bg-surface-container-high text-on-surface">
+                              {first.title ?? first.content.slice(0, 20)}
+                            </div>
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-            <div className="grid grid-cols-7 gap-2 text-center mb-2">
-              {["일", "월", "화", "수", "목", "금", "토"].map((w) => (
-                <div key={w} className="text-on-surface-variant/50 font-label-sm">
-                  {w}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-2">
-              {calendar.cells.map((cell, i) => {
-                if (cell.day === null) return <div key={i} />;
-                const hasDream = cell.key ? dreamDays.has(cell.key) : false;
-                const isSelected = cell.key === selectedDate;
-                return (
-                  <button
-                    type="button"
-                    key={cell.key}
-                    disabled={!hasDream}
-                    onClick={() => {
-                      setSelectedDate(cell.key);
-                      setView("list");
-                    }}
-                    className={`aspect-square flex items-center justify-center relative rounded-lg transition-colors ${
-                      isSelected
-                        ? "bg-primary/20 border border-primary/40 text-primary font-bold"
-                        : hasDream
-                          ? "hover:bg-white/5 cursor-pointer"
-                          : "text-on-surface-variant/20 cursor-default"
-                    }`}
-                  >
-                    {cell.day}
-                    {hasDream && (
-                      <div className="absolute bottom-1 w-1 h-1 bg-primary rounded-full shadow-[0_0_8px_#c0c1ff]" />
+
+            {/* 상세 정보 사이드바 */}
+            <aside className="lg:col-span-4">
+              <div className="glass-panel rounded-xl p-stack-sm h-full bg-white/5 backdrop-blur-2xl border border-white/10">
+                {!selectedDayDream ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-stack-lg opacity-50">
+                    <span className="material-symbols-outlined text-4xl mb-2">
+                      touch_app
+                    </span>
+                    <p className="font-label-md text-label-md">
+                      점이 표시된 날짜를 선택해보세요
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-headline-md text-headline-md text-primary">
+                        상세 정보
+                      </h3>
+                      <span className="font-label-sm text-label-sm bg-surface-container-highest px-3 py-1 rounded-full text-on-surface-variant">
+                        {formatDate(selectedDayDream.created_at)}
+                      </span>
+                    </div>
+                    {selectedDayDream.image_url && (
+                      <div className="w-full h-48 rounded-lg mb-stack-sm overflow-hidden relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          className="w-full h-full object-cover"
+                          src={selectedDayDream.image_url}
+                          alt={selectedDayDream.title ?? ""}
+                        />
+                      </div>
                     )}
-                  </button>
-                );
-              })}
-            </div>
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-headline-md text-headline-md text-on-surface mb-2">
+                          {selectedDayDream.title ??
+                            selectedDayDream.content.slice(0, 24)}
+                        </h4>
+                        {selectedDayDream.elements &&
+                          selectedDayDream.elements.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {selectedDayDream.elements.map((el) => (
+                                <span
+                                  key={el}
+                                  className="font-label-sm text-label-sm bg-secondary/20 text-secondary border border-secondary/30 px-2 py-0.5 rounded-full"
+                                >
+                                  #{el}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                      </div>
+                      {selectedDayDream.interpretation && (
+                        <div className="p-4 rounded-lg bg-surface-container-high/50 border border-white/5">
+                          <div className="flex items-center gap-3 mb-2">
+                            <span className="material-symbols-outlined text-primary">
+                              psychology
+                            </span>
+                            <span className="font-label-md text-label-md text-primary">
+                              AI 분석 요약
+                            </span>
+                          </div>
+                          <p className="text-on-surface-variant text-sm leading-relaxed">
+                            {selectedDayDream.interpretation.length > 120
+                              ? `${selectedDayDream.interpretation.slice(0, 120)}...`
+                              : selectedDayDream.interpretation}
+                          </p>
+                        </div>
+                      )}
+                      <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
+                        <div className="flex justify-between items-center text-sm">
+                          <span className="text-on-surface-variant">
+                            꿈의 선명도
+                          </span>
+                          <div className="flex gap-1">
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <div
+                                key={n}
+                                className={`w-4 h-1 rounded-full ${
+                                  (selectedDayDream.memory_vividness ?? 0) >= n
+                                    ? "bg-primary"
+                                    : "bg-surface-container-highest"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                        {selectedDayDream.emotion_tone && (
+                          <div className="flex justify-between items-center text-sm">
+                            <span className="text-on-surface-variant">
+                              무드 지수
+                            </span>
+                            <span className="flex items-center gap-1 text-primary">
+                              <span className="material-symbols-outlined text-base">
+                                {MOOD_LABELS[selectedDayDream.emotion_tone]
+                                  ?.icon ?? "sentiment_neutral"}
+                              </span>
+                              {MOOD_LABELS[selectedDayDream.emotion_tone]
+                                ?.label ?? selectedDayDream.emotion_tone}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setView("list");
+                          setExpandedId(selectedDayDream.id);
+                        }}
+                        className="w-full mt-stack-sm py-4 bg-gradient-to-r from-primary to-inverse-primary text-on-primary font-bold rounded-xl shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all"
+                      >
+                        전체 기록 보기
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </aside>
           </div>
         )}
 
