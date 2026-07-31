@@ -3,7 +3,7 @@ import type { SymbolMatch } from "./rag";
 
 const anthropic = new Anthropic();
 
-const EMOTION_TONES = [
+export const EMOTION_TONES = [
   "평온",
   "설렘",
   "슬픔",
@@ -11,6 +11,11 @@ const EMOTION_TONES = [
   "혼란",
   "악몽",
 ] as const;
+
+/** 감정 케어(수면 유도 영상 추천) 트리거 대상이 되는 부정적 감정 톤 */
+export const NEGATIVE_EMOTION_TONES: ReadonlyArray<
+  (typeof EMOTION_TONES)[number]
+> = ["슬픔", "불안", "혼란", "악몽"];
 
 export interface InterpretationResult {
   interpretation: string;
