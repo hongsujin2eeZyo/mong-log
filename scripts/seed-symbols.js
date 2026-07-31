@@ -12,6 +12,7 @@
  *                                   이 키는 절대 클라이언트/브라우저 코드에 노출되면 안 됨 (서버/스크립트 전용).
  */
 
+/* eslint-disable @typescript-eslint/no-require-imports */
 require("dotenv").config({ path: ".env.local" });
 const fs = require("fs");
 const path = require("path");
