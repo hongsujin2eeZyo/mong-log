@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 import { generateClusterInsight } from "@/lib/claude";
+import { EMOTION_SCORE } from "@/lib/emotion-tones";
 
 interface DreamRow {
   id: string;
@@ -10,16 +11,6 @@ interface DreamRow {
   embedding: string | number[] | null;
   created_at: string;
 }
-
-/** 감정 톤을 -100~100 점수로 환산해 감정 흐름 그래프에 사용한다. */
-const EMOTION_SCORE: Record<string, number> = {
-  평온: 60,
-  설렘: 100,
-  슬픔: -40,
-  불안: -70,
-  혼란: -20,
-  악몽: -100,
-};
 
 function parseEmbedding(embedding: string | number[]): number[] {
   return typeof embedding === "string" ? JSON.parse(embedding) : embedding;

@@ -16,3 +16,13 @@ export const EMOTION_TONES = [
 export const NEGATIVE_EMOTION_TONES: ReadonlyArray<
   (typeof EMOTION_TONES)[number]
 > = ["슬픔", "불안", "혼란", "악몽"];
+
+/** 감정 톤을 -100~100 점수로 환산해 감정 흐름 그래프 등에서 사용한다. */
+export const EMOTION_SCORE: Record<string, number> = {
+  평온: 60,
+  설렘: 100,
+  슬픔: -40,
+  불안: -70,
+  혼란: -20,
+  악몽: -100,
+};

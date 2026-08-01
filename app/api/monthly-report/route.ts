@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
+import { EMOTION_SCORE } from "@/lib/emotion-tones";
 
 interface DreamRow {
   created_at: string;
@@ -8,11 +9,18 @@ interface DreamRow {
   character_tags: string[] | null;
   emotion_tone: string | null;
   embedding: string | number[] | null;
+  elements: string[] | null;
 }
 
 interface CountEntry {
   name: string;
   count: number;
+}
+
+interface PeriodStats {
+  totalDreams: number;
+  nightmareCount: number;
+  averageVividness: number | null;
 }
 
 function parseEmbedding(embedding: string | number[]): number[] {
@@ -30,31 +38,52 @@ function buildRanking(values: string[], topN: number): CountEntry[] {
     .map(([name, count]) => ({ name, count }));
 }
 
+function computePeriodStats(dreams: DreamRow[]): PeriodStats {
+  const vividnessValues = dreams
+    .map((d) => d.memory_vividness)
+    .filter((v): v is number => typeof v === "number");
+
+  return {
+    totalDreams: dreams.length,
+    nightmareCount: dreams.filter((d) => d.emotion_tone === "악몽").length,
+    averageVividness: vividnessValues.length
+      ? vividnessValues.reduce((sum, v) => sum + v, 0) / vividnessValues.length
+      : null,
+  };
+}
+
 function buildEmotionTrend(dreams: DreamRow[]) {
-  const byDate = new Map<string, Map<string, number>>();
+  const byDate = new Map<string, { tones: string[]; scores: number[] }>();
   for (const dream of dreams) {
     if (!dream.emotion_tone) continue;
     const date = dream.created_at.slice(0, 10);
-    const tones = byDate.get(date) ?? new Map<string, number>();
-    tones.set(dream.emotion_tone, (tones.get(dream.emotion_tone) ?? 0) + 1);
-    byDate.set(date, tones);
+    const entry = byDate.get(date) ?? { tones: [], scores: [] };
+    entry.tones.push(dream.emotion_tone);
+    entry.scores.push(EMOTION_SCORE[dream.emotion_tone] ?? 0);
+    byDate.set(date, entry);
   }
 
   return [...byDate.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, tones]) => ({
+    .map(([date, { tones, scores }]) => ({
       date,
-      counts: Object.fromEntries(tones),
+      counts: Object.fromEntries(
+        [...new Set(tones)].map((tone) => [
+          tone,
+          tones.filter((t) => t === tone).length,
+        ]),
+      ),
+      averageScore: scores.reduce((sum, s) => sum + s, 0) / scores.length,
     }));
 }
 
 function buildCharacterNetwork(dreams: DreamRow[]) {
-  const nodeSet = new Set<string>();
+  const nodeCounts = new Map<string, number>();
   const linkWeights = new Map<string, number>();
 
   for (const dream of dreams) {
     const characters = [...new Set(dream.character_tags ?? [])];
-    characters.forEach((c) => nodeSet.add(c));
+    characters.forEach((c) => nodeCounts.set(c, (nodeCounts.get(c) ?? 0) + 1));
 
     for (let i = 0; i < characters.length; i++) {
       for (let j = i + 1; j < characters.length; j++) {
@@ -70,7 +99,9 @@ function buildCharacterNetwork(dreams: DreamRow[]) {
     return { source, target, value };
   });
 
-  return { nodes: [...nodeSet].map((id) => ({ id })), links };
+  const nodes = [...nodeCounts.entries()].map(([id, count]) => ({ id, count }));
+
+  return { nodes, links };
 }
 
 function buildClusterDistribution(dreams: DreamRow[]) {
@@ -81,32 +112,57 @@ function buildClusterDistribution(dreams: DreamRow[]) {
   const embeddings = withEmbedding.map((d) => parseEmbedding(d.embedding!));
   const clusterIndices = clusterEmbeddings(embeddings, clusterCount);
 
-  const sizeByCluster = new Map<number, number>();
-  clusterIndices.forEach((clusterId) => {
-    sizeByCluster.set(clusterId, (sizeByCluster.get(clusterId) ?? 0) + 1);
+  const groups = new Map<number, DreamRow[]>();
+  clusterIndices.forEach((clusterId, i) => {
+    const group = groups.get(clusterId) ?? [];
+    group.push(withEmbedding[i]);
+    groups.set(clusterId, group);
   });
 
-  return [...sizeByCluster.entries()]
+  return [...groups.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([clusterId, size]) => ({ clusterId, size }));
+    .map(([clusterId, group]) => {
+      const [topElement] = buildRanking(
+        group.flatMap((d) => d.elements ?? []),
+        1,
+      );
+      return {
+        clusterId,
+        size: group.length,
+        proportion: group.length / withEmbedding.length,
+        topElement: topElement?.name ?? null,
+      };
+    });
 }
 
 export async function GET(request: NextRequest) {
   const days = Number(request.nextUrl.searchParams.get("days") ?? "30") || 30;
 
+  const to = new Date();
   const from = new Date();
   from.setDate(from.getDate() - days);
-  const to = new Date();
+  const previousFrom = new Date();
+  previousFrom.setDate(previousFrom.getDate() - days * 2);
 
   const db = getScopedSupabase(request);
-  const { data, error } = await db
-    .from("dreams")
-    .select("created_at, memory_vividness, character_tags, emotion_tone, embedding")
-    .gte("created_at", from.toISOString())
-    .lte("created_at", to.toISOString());
+  const [{ data, error }, { data: previousData, error: previousError }] =
+    await Promise.all([
+      db
+        .from("dreams")
+        .select(
+          "created_at, memory_vividness, character_tags, emotion_tone, embedding, elements",
+        )
+        .gte("created_at", from.toISOString())
+        .lte("created_at", to.toISOString()),
+      db
+        .from("dreams")
+        .select("created_at, memory_vividness, emotion_tone")
+        .gte("created_at", previousFrom.toISOString())
+        .lt("created_at", from.toISOString()),
+    ]);
 
-  if (error) {
-    console.error(error);
+  if (error || previousError) {
+    console.error(error ?? previousError);
     return NextResponse.json(
       { error: "월간 리포트 데이터 조회 중 오류가 발생했습니다." },
       { status: 500 },
@@ -114,19 +170,12 @@ export async function GET(request: NextRequest) {
   }
 
   const dreams = (data ?? []) as DreamRow[];
-
-  const vividnessValues = dreams
-    .map((d) => d.memory_vividness)
-    .filter((v): v is number => typeof v === "number");
-  const averageVividness = vividnessValues.length
-    ? vividnessValues.reduce((sum, v) => sum + v, 0) / vividnessValues.length
-    : null;
+  const previousDreams = (previousData ?? []) as DreamRow[];
 
   return NextResponse.json({
     period: { from: from.toISOString(), to: to.toISOString() },
-    totalDreams: dreams.length,
-    nightmareCount: dreams.filter((d) => d.emotion_tone === "악몽").length,
-    averageVividness,
+    ...computePeriodStats(dreams),
+    previousPeriod: computePeriodStats(previousDreams),
     characterRanking: buildRanking(
       dreams.flatMap((d) => d.character_tags ?? []),
       10,
