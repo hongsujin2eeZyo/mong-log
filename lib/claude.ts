@@ -86,22 +86,42 @@ export async function generateInterpretation(
   return JSON.parse(textBlock.text) as InterpretationResult;
 }
 
+export interface ClusterInsightResult {
+  title: string;
+  insight: string;
+}
+
 /**
- * 클러스터의 대표 상징/감정 톤을 바탕으로 한두 문장짜리 인사이트를 생성한다.
+ * 클러스터의 대표 상징/감정 톤을 바탕으로 짧은 제목과 한두 문장짜리 인사이트를 생성한다.
  */
 export async function generateClusterInsight(
   representativeElements: string[],
   dominantEmotionTone: string,
   size: number,
-): Promise<string> {
+): Promise<ClusterInsightResult> {
   const response = await anthropic.messages.create({
     model: "claude-opus-5",
     max_tokens: 512,
     thinking: { type: "disabled" },
-    output_config: { effort: "low" },
+    output_config: {
+      effort: "low",
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            insight: { type: "string" },
+          },
+          required: ["title", "insight"],
+          additionalProperties: false,
+        },
+      },
+    },
     system:
       "당신은 꿈 패턴 분석가입니다. 주어진 클러스터의 대표 상징과 감정 톤을 바탕으로, " +
-      "사용자에게 도움이 될 만한 통찰을 한두 문장으로 담백하게 작성하세요. 과장하거나 " +
+      "title은 이 클러스터의 주제를 함축한 짧고 시적인 이름(10자 내외, 예: '미지의 여행지', '깊은 바다속')으로 작성하고, " +
+      "insight는 사용자에게 도움이 될 만한 통찰을 한두 문장으로 담백하게 작성하세요. 과장하거나 " +
       "단정적으로 예언하듯 말하지 말고, 반복되는 패턴이 무엇을 의미할 수 있는지 설명하세요.",
     messages: [
       {
@@ -123,5 +143,5 @@ export async function generateClusterInsight(
     throw new Error("Claude 응답에서 텍스트 블록을 찾을 수 없습니다.");
   }
 
-  return textBlock.text;
+  return JSON.parse(textBlock.text) as ClusterInsightResult;
 }
