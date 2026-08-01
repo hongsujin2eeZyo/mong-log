@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { href: "/dreams", label: "꿈 목록" },
   { href: "/patterns", label: "패턴 분석" },
   { href: "/report", label: "월간 리포트" },
+  { href: "/dictionary", label: "꿈 사전" },
 ];
 
 export function Header() {
@@ -40,12 +41,6 @@ export function Header() {
               </Link>
             );
           })}
-          <a
-            className="text-on-surface-variant/70 font-medium hover:text-primary transition-colors font-label-md text-label-md"
-            href="#"
-          >
-            꿈 사전
-          </a>
         </nav>
         <div className="flex items-center gap-4">
           <UserMenu />
