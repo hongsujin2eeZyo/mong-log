@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserMenu } from "./UserMenu";
 
 const NAV_LINKS = [
   { href: "/", label: "꿈 기록" },
@@ -47,9 +48,7 @@ export function Header() {
           </a>
         </nav>
         <div className="flex items-center gap-4">
-          <button className="material-symbols-outlined text-primary hover:bg-white/5 transition-all duration-300 p-2 rounded-full scale-95 active:scale-90">
-            account_circle
-          </button>
+          <UserMenu />
         </div>
       </div>
     </header>
