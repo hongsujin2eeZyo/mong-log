@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ensureAnonymousSession } from "@/lib/auth-client";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+
+const PATTERNS_STORAGE_KEY = "mong-log:last-patterns-result";
 
 interface ClusterResult {
   clusterId: number;
@@ -125,6 +127,21 @@ export default function PatternsPage() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<AnalyzeResponse | null>(null);
 
+  // 페이지를 벗어났다 돌아와도 마지막 분석 결과를 그대로 보여주기 위해
+  // sessionStorage에 캐시해둔 결과가 있으면 마운트 시 복원한다.
+  useEffect(() => {
+    const cached = sessionStorage.getItem(PATTERNS_STORAGE_KEY);
+    if (!cached) return;
+    try {
+      const parsed: AnalyzeResponse = JSON.parse(cached);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage는 브라우저 전용이라 마운트 후에만 읽을 수 있다
+      setData(parsed);
+      setStatus("done");
+    } catch {
+      sessionStorage.removeItem(PATTERNS_STORAGE_KEY);
+    }
+  }, []);
+
   async function handleAnalyze() {
     setStatus("loading");
     setError(null);
@@ -143,6 +160,7 @@ export default function PatternsPage() {
 
       setData(json);
       setStatus("done");
+      sessionStorage.setItem(PATTERNS_STORAGE_KEY, JSON.stringify(json));
     } catch (err) {
       setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
       setStatus("error");
