@@ -4,6 +4,7 @@ export const DICTIONARY_CATEGORIES = [
   "동물",
   "불안/혼란",
   "성취/전환",
+  "태몽",
 ] as const;
 
 export type DictionaryCategory = (typeof DICTIONARY_CATEGORIES)[number];
@@ -79,6 +80,146 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
     icon: "signpost",
     category: "불안/혼란",
     tags: ["방향 상실", "혼란"],
+  },
+  "고양이가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["경계심", "독립"],
+  },
+  "새가 나오는 꿈": {
+    icon: "flight",
+    category: "동물",
+    tags: ["좋은 소식", "자유"],
+  },
+  "용이 나오는 태몽": {
+    icon: "auto_awesome",
+    category: "태몽",
+    tags: ["길몽", "귀한 자손"],
+  },
+  "돼지가 나오는 태몽": {
+    icon: "child_care",
+    category: "태몽",
+    tags: ["재물복", "건강"],
+  },
+  "머리카락이 빠지는 꿈": {
+    icon: "content_cut",
+    category: "신체/질병",
+    tags: ["자신감 저하", "건강 걱정"],
+  },
+  "피를 흘리는 꿈": {
+    icon: "bloodtype",
+    category: "신체/질병",
+    tags: ["에너지 소진", "길몽"],
+  },
+  "시력을 잃는 꿈": {
+    icon: "visibility_off",
+    category: "신체/질병",
+    tags: ["현실 회피", "불안"],
+  },
+  "임신하는 꿈": {
+    icon: "child_friendly",
+    category: "성취/전환",
+    tags: ["새로운 시작", "창조성"],
+  },
+  "지진이 나는 꿈": {
+    icon: "warning",
+    category: "자연/재해",
+    tags: ["기반 흔들림", "불안"],
+  },
+  "눈이 오는 꿈": {
+    icon: "ac_unit",
+    category: "자연/재해",
+    tags: ["재물", "평온"],
+  },
+  "무지개를 보는 꿈": {
+    icon: "flare",
+    category: "자연/재해",
+    tags: ["희망", "좋은 소식"],
+  },
+  "홍수가 나는 꿈": {
+    icon: "flood",
+    category: "자연/재해",
+    tags: ["과부하", "통제 상실"],
+  },
+  "개가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["신뢰", "경계"],
+  },
+  "거미가 나오는 꿈": {
+    icon: "bug_report",
+    category: "동물",
+    tags: ["복잡한 관계", "치밀함"],
+  },
+  "물고기를 잡는 꿈": {
+    icon: "phishing",
+    category: "동물",
+    tags: ["성과", "노력의 결실"],
+  },
+  "나비가 나오는 꿈": {
+    icon: "spa",
+    category: "동물",
+    tags: ["변화", "좋은 인연"],
+  },
+  "벌거벗은 채로 있는 꿈": {
+    icon: "visibility",
+    category: "불안/혼란",
+    tags: ["수치심", "노출"],
+  },
+  "목소리가 안 나오는 꿈": {
+    icon: "voice_over_off",
+    category: "불안/혼란",
+    tags: ["억압", "무력감"],
+  },
+  "거울을 보는 꿈": {
+    icon: "face",
+    category: "성취/전환",
+    tags: ["자아 성찰", "전환"],
+  },
+  "시간에 쫓기는 꿈": {
+    icon: "schedule",
+    category: "불안/혼란",
+    tags: ["조급함", "압박감"],
+  },
+  "돈을 줍는 꿈": {
+    icon: "payments",
+    category: "성취/전환",
+    tags: ["재물운", "인정 욕구"],
+  },
+  "결혼하는 꿈": {
+    icon: "favorite",
+    category: "성취/전환",
+    tags: ["관계의 결실", "통합"],
+  },
+  "이사하는 꿈": {
+    icon: "moving",
+    category: "성취/전환",
+    tags: ["새 출발", "변화"],
+  },
+  "선물을 받는 꿈": {
+    icon: "redeem",
+    category: "성취/전환",
+    tags: ["인정", "기대"],
+  },
+  "밤을 줍는 태몽": {
+    icon: "eco",
+    category: "태몽",
+    tags: ["길몽", "야무진 자손"],
+  },
+  "잉어가 나오는 태몽": {
+    icon: "phishing",
+    category: "태몽",
+    tags: ["출세운", "기대"],
+  },
+  "해와 달을 보는 태몽": {
+    icon: "brightness_6",
+    category: "태몽",
+    tags: ["귀한 자손", "큰 성취"],
+  },
+  "보석을 얻는 태몽": {
+    icon: "diamond",
+    category: "태몽",
+    tags: ["총명함", "복"],
   },
 };
 
