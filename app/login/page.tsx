@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { ensureAnonymousSession } from "@/lib/auth-client";
 
 type Mode = "login" | "signup";
+
+const REMEMBERED_EMAIL_KEY = "mong-log:remembered-email";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   "Invalid login credentials": "이메일 또는 비밀번호가 올바르지 않습니다.",
@@ -54,9 +56,19 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  // 이전에 "로그인 상태 유지"를 체크하고 로그인한 적이 있으면 이메일을 기억해뒀다가 미리 채워준다.
+  useEffect(() => {
+    const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+    if (rememberedEmail) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage는 브라우저 전용이라 마운트 후에만 읽을 수 있다
+      setEmail(rememberedEmail);
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -71,6 +83,13 @@ export default function LoginPage() {
           password,
         });
         if (signInError) throw signInError;
+
+        if (rememberMe) {
+          localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+        } else {
+          localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+        }
+
         router.push("/");
       } else {
         // 회원가입: 기존 익명 세션을 실제 계정으로 전환해 그동안 기록한 꿈을 그대로 유지한다.
@@ -96,6 +115,16 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleModeChange(nextMode: Mode) {
+    setMode(nextMode);
+    setUsername("");
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setError(null);
+    setMessage(null);
   }
 
   async function handleGoogleLogin() {
@@ -138,7 +167,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between mb-8 p-1 bg-surface-container-lowest/50 rounded-full border border-white/5">
             <button
               type="button"
-              onClick={() => setMode("login")}
+              onClick={() => handleModeChange("login")}
               className={`flex-1 py-2 font-label-md text-label-md rounded-full transition-all ${
                 mode === "login"
                   ? "bg-secondary-container/30 text-on-secondary-container"
@@ -149,7 +178,7 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => setMode("signup")}
+              onClick={() => handleModeChange("signup")}
               className={`flex-1 py-2 font-label-md text-label-md rounded-full transition-all ${
                 mode === "signup"
                   ? "bg-secondary-container/30 text-on-secondary-container"
@@ -244,7 +273,8 @@ export default function LoginPage() {
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input
                     type="checkbox"
-                    defaultChecked
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
                     className="w-4 h-4 rounded border-white/20 bg-transparent text-primary focus:ring-primary focus:ring-offset-0"
                   />
                   <span className="font-label-sm text-label-sm text-on-surface-variant group-hover:text-on-surface">
