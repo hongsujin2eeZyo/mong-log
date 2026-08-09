@@ -11,7 +11,7 @@
 ## 기술 스택
 
 - Next.js (App Router) + Tailwind CSS
-- Supabase (Postgres + pgvector), Supabase Auth (이메일/비밀번호 + 구글/카카오 소셜 로그인)
+- Supabase (Postgres + pgvector), Supabase Auth (이메일/비밀번호 + 구글 소셜 로그인)
 - Anthropic Claude API (해석 생성, 요소 추출, 클러스터 요약)
 - OpenAI text-embedding-3-small (임베딩), ml-kmeans (클러스터링)
 - OpenAI 이미지 API 또는 Stability AI (꿈 분위기 이미지)
@@ -28,13 +28,12 @@
 5. **온보딩/회원가입 유도**: 로그인 없이 첫 기록 + 해석 1회 무료 체험 → 다음날 재이용 또는 패턴 분석 클릭 시 회원가입 유도
 6. **감정 케어**: 감정 톤이 불안/악몽으로 분류되면 수면 유도 유튜브 영상 추천
 7. **월간 리포트**: 최근 1개월 통계(꿈/악몽 횟수, 평균 선명도, 인물 순위) + 시각화(감정 추이 그래프, 인물 네트워크, 클러스터 분포)
-8. **발표 데모 모드**: 로그인 없이 즉석 입력 체험 + 미리 시딩된 샘플 데이터로 클러스터링/시각화 시연 (`is_demo` 플래그로 실제 기록과 분리)
 
 ## DB 스키마 핵심
 
-- `dreams`: content, mood, memory_vividness, character_tags, interpretation, interpretation_sources, elements, emotion_tone, embedding(vector), cluster_id, image_url, is_demo, user_id
+- `dreams`: content, mood, memory_vividness, character_tags, interpretation, interpretation_sources, elements, emotion_tone, embedding(vector), cluster_id, image_url, user_id
 - `symbol_dictionary`: symbol, traditional_meaning, psychological_meaning, embedding(vector) — RAG 검색 대상 코퍼스
-- RLS: 본인 기록만 조회/생성 가능, `is_demo = true`는 로그인 없이도 허용
+- RLS: 본인 기록만 조회/생성 가능
 
 ## 폴더 구조
 
@@ -87,5 +86,4 @@ data/
 - 커밋 전 체크: API 키 하드코딩 여부, `console.log` 디버깅 코드 잔존 여부 확인
 - API 키(Anthropic, OpenAI, Supabase, YouTube)는 `.env.local`에 저장하고 절대 커밋하지 않음
 - `symbol_dictionary` 시딩 데이터는 초기에 스크립트로 임베딩까지 생성해서 한 번에 삽입
-- 발표 데모용 샘플 `dreams` 데이터(`is_demo = true`)는 별도 시딩 스크립트로 준비
-- 비기능 요구사항: 로그인 없이도 데모 체험 가능해야 함 (발표 필수 조건)
+- 비기능 요구사항: 로그인 없이도 첫 기록 체험이 가능해야 함 (온보딩 필수 조건)
