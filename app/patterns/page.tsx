@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ensureAnonymousSession } from "@/lib/auth-client";
+import { useAuthGate } from "@/lib/use-auth-gate";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+import { AuthGate } from "@/components/AuthGate";
 
 const PATTERNS_STORAGE_KEY = "mong-log:last-patterns-result";
 
@@ -121,6 +122,7 @@ function trendDirectionText(trend: EmotionPoint[]): string {
 }
 
 export default function PatternsPage() {
+  const { status: authStatus, session } = useAuthGate();
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "done">(
     "idle",
   );
@@ -143,11 +145,11 @@ export default function PatternsPage() {
   }, []);
 
   async function handleAnalyze() {
+    if (!session) return;
     setStatus("loading");
     setError(null);
 
     try {
-      const session = await ensureAnonymousSession();
       const res = await fetch("/api/analyze-patterns", {
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}` },
@@ -175,6 +177,16 @@ export default function PatternsPage() {
       <Header />
 
       <main className="max-w-[1200px] w-full mx-auto px-margin-desktop py-stack-lg flex-grow">
+        {authStatus === "checking" && (
+          <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
+            확인하는 중...
+          </p>
+        )}
+
+        {authStatus === "guest" && <AuthGate feature="패턴 분석" />}
+
+        {authStatus === "authed" && (
+          <>
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-stack-lg gap-6">
           <div>
@@ -456,6 +468,8 @@ export default function PatternsPage() {
                 </div>
               </section>
             )}
+          </>
+        )}
           </>
         )}
       </main>

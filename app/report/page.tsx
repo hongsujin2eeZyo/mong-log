@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { NodeObject, LinkObject } from "react-force-graph-2d";
-import { ensureAnonymousSession } from "@/lib/auth-client";
+import { useAuthGate } from "@/lib/use-auth-gate";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+import { AuthGate } from "@/components/AuthGate";
 
 const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), {
   ssr: false,
@@ -132,17 +133,18 @@ function useContainerWidth<T extends HTMLElement>() {
 }
 
 export default function ReportPage() {
+  const { status: authStatus, session } = useAuthGate();
   const [data, setData] = useState<ReportResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { ref: graphContainerRef, width: graphWidth } =
     useContainerWidth<HTMLDivElement>();
 
   useEffect(() => {
+    if (authStatus !== "authed" || !session) return;
     let cancelled = false;
 
     (async () => {
       try {
-        const session = await ensureAnonymousSession();
         const res = await fetch("/api/monthly-report", {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
@@ -165,7 +167,7 @@ export default function ReportPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authStatus, session]);
 
   const vividnessPct = useMemo(
     () =>
@@ -195,6 +197,16 @@ export default function ReportPage() {
       <Header />
 
       <main className="max-w-[1200px] w-full mx-auto px-margin-desktop py-stack-lg flex-grow">
+        {authStatus === "checking" && (
+          <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
+            확인하는 중...
+          </p>
+        )}
+
+        {authStatus === "guest" && <AuthGate feature="월간 리포트" />}
+
+        {authStatus === "authed" && (
+          <>
         <header className="mb-stack-lg">
           <h1 className="font-display-lg text-display-lg mb-2 text-primary">
             월간 리포트
@@ -258,7 +270,7 @@ export default function ReportPage() {
                   </span>
                 </div>
                 <div className="text-on-surface-variant font-label-md text-label-md mb-1">
-                  악몽 발생 횟수
+                  부정적 감정 꿈
                 </div>
                 <div className="text-headline-lg font-headline-lg text-on-surface">
                   {data.negativeEmotionCount}{" "}
@@ -472,6 +484,8 @@ export default function ReportPage() {
                 </div>
               </section>
             </div>
+          </>
+        )}
           </>
         )}
       </main>

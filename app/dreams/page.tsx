@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+import { AuthGate } from "@/components/AuthGate";
 import { supabase } from "@/lib/supabase";
-import { ensureAnonymousSession } from "@/lib/auth-client";
+import { useAuthGate } from "@/lib/use-auth-gate";
 import { EMOTION_TONES } from "@/lib/emotion-tones";
 
 interface DreamRow {
@@ -53,6 +54,8 @@ function dayKey(iso: string): string {
 }
 
 export default function DreamsPage() {
+  const { status, session } = useAuthGate();
+
   const [dreams, setDreams] = useState<DreamRow[] | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -65,12 +68,11 @@ export default function DreamsPage() {
   const [calendarMonthOffset, setCalendarMonthOffset] = useState(0);
 
   useEffect(() => {
+    if (status !== "authed" || !session) return;
     let cancelled = false;
 
     (async () => {
-      const session = await ensureAnonymousSession();
       const uid = session.user.id;
-      if (cancelled) return;
       setUserId(uid);
 
       const { data, error } = await supabase
@@ -93,7 +95,7 @@ export default function DreamsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [status, session]);
 
   async function loadMore() {
     if (!userId || !dreams) return;
@@ -168,14 +170,24 @@ export default function DreamsPage() {
           view === "calendar" ? "max-w-6xl" : "max-w-3xl"
         }`}
       >
-        <div className="mb-stack-lg">
-          <h2 className="font-headline-lg text-headline-lg text-on-surface mb-2">
-            기록된 꿈의 여정
-          </h2>
-          <p className="font-body-md text-body-md text-on-surface-variant/80">
-            잠들었던 시간 동안 당신이 마주한 무의식의 조각들입니다.
+        {status === "checking" && (
+          <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
+            확인하는 중...
           </p>
-        </div>
+        )}
+
+        {status === "guest" && <AuthGate feature="꿈 목록" />}
+
+        {status === "authed" && (
+          <>
+            <div className="mb-stack-lg">
+              <h2 className="font-headline-lg text-headline-lg text-on-surface mb-2">
+                기록된 꿈의 여정
+              </h2>
+              <p className="font-body-md text-body-md text-on-surface-variant/80">
+                잠들었던 시간 동안 당신이 마주한 무의식의 조각들입니다.
+              </p>
+            </div>
 
         {/* 뷰 전환 + 필터 칩 */}
         <div className="flex gap-2 overflow-x-auto pb-4 mb-stack-sm">
@@ -587,6 +599,8 @@ export default function DreamsPage() {
               </span>
             </button>
           </div>
+        )}
+          </>
         )}
       </main>
 
