@@ -8,7 +8,9 @@ import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { AuthGate } from "@/components/AuthGate";
 
-const PATTERNS_STORAGE_KEY = "mong-log:last-patterns-result";
+function patternsStorageKey(userId: string): string {
+  return `mong-log:last-patterns-result:${userId}`;
+}
 
 interface ClusterResult {
   clusterId: number;
@@ -130,19 +132,28 @@ export default function PatternsPage() {
   const [data, setData] = useState<AnalyzeResponse | null>(null);
 
   // 페이지를 벗어났다 돌아와도 마지막 분석 결과를 그대로 보여주기 위해
-  // sessionStorage에 캐시해둔 결과가 있으면 마운트 시 복원한다.
+  // sessionStorage에 캐시해둔 결과가 있으면 복원한다. 계정을 전환했을 때 다른 사람의
+  // 캐시된 결과가 보이지 않도록, 로그인한 사용자 id별로 캐시 키를 분리한다.
   useEffect(() => {
-    const cached = sessionStorage.getItem(PATTERNS_STORAGE_KEY);
-    if (!cached) return;
+    const userId = session?.user.id;
+    if (!userId) return;
+
+    const key = patternsStorageKey(userId);
+    const cached = sessionStorage.getItem(key);
+    if (!cached) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 계정 전환 시 이전 사용자의 결과가 남아있지 않도록 초기화
+      setData(null);
+      setStatus("idle");
+      return;
+    }
     try {
       const parsed: AnalyzeResponse = JSON.parse(cached);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage는 브라우저 전용이라 마운트 후에만 읽을 수 있다
       setData(parsed);
       setStatus("done");
     } catch {
-      sessionStorage.removeItem(PATTERNS_STORAGE_KEY);
+      sessionStorage.removeItem(key);
     }
-  }, []);
+  }, [session?.user.id]);
 
   async function handleAnalyze() {
     if (!session) return;
@@ -162,7 +173,10 @@ export default function PatternsPage() {
 
       setData(json);
       setStatus("done");
-      sessionStorage.setItem(PATTERNS_STORAGE_KEY, JSON.stringify(json));
+      sessionStorage.setItem(
+        patternsStorageKey(session.user.id),
+        JSON.stringify(json),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
       setStatus("error");
