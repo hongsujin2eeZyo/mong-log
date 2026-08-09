@@ -376,9 +376,9 @@ export default function ReportPage() {
                       }}
                       backgroundColor="rgba(0,0,0,0)"
                       nodeLabel="id"
-                      linkColor={() => "rgba(192, 193, 255, 0.3)"}
+                      linkColor={() => "rgba(192, 193, 255, 0.5)"}
                       linkWidth={(l: LinkObject) =>
-                        Math.max(1, (l.value as number) ?? 1)
+                        Math.max(3, ((l.value as number) ?? 1) * 3)
                       }
                       nodeCanvasObject={(
                         node: NodeObject,
