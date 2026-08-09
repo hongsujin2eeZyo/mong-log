@@ -15,6 +15,34 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // Authorization 헤더에 액세스 토큰(익명 인증 포함)이 있으면 그 사용자 권한으로
+    // 스코핑된 클라이언트를 쓴다 - RLS의 "본인 기록" 정책을 그대로 통과시키기 위함.
+    const db = getScopedSupabase(request);
+    const {
+      data: { user },
+    } = await db.auth.getUser();
+
+    // 하루 1회 제한: Claude/OpenAI 호출 전에 먼저 확인해서 불필요한 비용을 막는다.
+    if (user) {
+      const todayStart = new Date();
+      todayStart.setUTCHours(0, 0, 0, 0);
+
+      const { count, error: countError } = await db
+        .from("dreams")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", todayStart.toISOString());
+
+      if (countError) {
+        console.error("일일 제한 확인 실패:", countError.message);
+      } else if ((count ?? 0) >= 1) {
+        return NextResponse.json(
+          { error: "하루에 한 번만 해석을 받을 수 있어요. 내일 다시 시도해주세요." },
+          { status: 429 },
+        );
+      }
+    }
+
     const { symbols, embedding } = await searchSymbols(dreamText);
     const result = await generateInterpretation(dreamText, symbols);
     const interpretationSources = symbols.map((s) => ({
@@ -24,13 +52,6 @@ export async function POST(request: NextRequest) {
     }));
     // dreams.interpretation은 단일 텍스트 컬럼이라 두 관점을 하나로 합쳐 저장한다.
     const combinedInterpretation = `${result.traditional_interpretation}\n\n${result.psychological_interpretation}`;
-
-    // Authorization 헤더에 액세스 토큰(익명 인증 포함)이 있으면 그 사용자 권한으로
-    // 스코핑된 클라이언트를 쓴다 - RLS의 "본인 기록" 정책을 그대로 통과시키기 위함.
-    const db = getScopedSupabase(request);
-    const {
-      data: { user },
-    } = await db.auth.getUser();
 
     const { data: saved, error: saveError } = await db
       .from("dreams")
