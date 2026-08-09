@@ -22,7 +22,8 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "몽로그 (Mong-log)",
-  description: "꿈을 기록하면 AI가 전통 해몽과 심리학적 해석을 함께 들려줍니다.",
+  description:
+    "꿈을 기록하면 AI가 전통 해몽과 심리학적 해석을 함께 들려줍니다.",
 };
 
 export default function RootLayout({
@@ -36,6 +37,12 @@ export default function RootLayout({
       className={`dark ${plusJakartaSans.variable} ${beVietnamPro.variable} ${geistSans.variable} h-full antialiased`}
     >
       <head>
+        {/*
+          Material Symbols Outlined은 next/font/google 매니페스트에 없어서 next/font로 옮길 수 없다.
+          no-page-custom-font 룰은 Pages Router에서 페이지마다 폰트가 중복 로드되는 걸 막기 위한 것인데,
+          이 파일은 앱 전체에 한 번만 적용되는 App Router 루트 레이아웃이라 해당 룰이 오탐을 낸다.
+        */}
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet"
