@@ -14,7 +14,7 @@ const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), {
 
 interface PeriodStats {
   totalDreams: number;
-  nightmareCount: number;
+  negativeEmotionCount: number;
   averageVividness: number | null;
 }
 
@@ -86,19 +86,27 @@ function buildSummaryText(data: ReportResponse): string {
   }
 
   const parts: string[] = [];
-  const pct = data.averageVividness != null ? Math.round((data.averageVividness / 5) * 100) : null;
+  const pct =
+    data.averageVividness != null
+      ? Math.round((data.averageVividness / 5) * 100)
+      : null;
   if (pct != null) {
     parts.push(`평균 기억 선명도는 ${pct}%로 ${vividnessLabel(pct)} 편이에요.`);
   }
 
-  const nightmareDiff = data.nightmareCount - data.previousPeriod.nightmareCount;
+  const negativeDiff =
+    data.negativeEmotionCount - data.previousPeriod.negativeEmotionCount;
   if (data.previousPeriod.totalDreams > 0) {
-    if (nightmareDiff > 0) {
-      parts.push(`악몽 발생이 지난 기간보다 ${nightmareDiff}건 늘었어요.`);
-    } else if (nightmareDiff < 0) {
-      parts.push(`악몽 발생이 지난 기간보다 ${Math.abs(nightmareDiff)}건 줄었어요.`);
+    if (negativeDiff > 0) {
+      parts.push(
+        `부정적 감정을 느낀 꿈이 지난 기간보다 ${negativeDiff}건 늘었어요.`,
+      );
+    } else if (negativeDiff < 0) {
+      parts.push(
+        `부정적 감정을 느낀 꿈이 지난 기간보다 ${Math.abs(negativeDiff)}건 줄었어요.`,
+      );
     } else {
-      parts.push("악몽 발생 빈도는 지난 기간과 비슷해요.");
+      parts.push("부정적 감정을 느낀 꿈의 빈도는 지난 기간과 비슷해요.");
     }
   }
 
@@ -126,7 +134,8 @@ function useContainerWidth<T extends HTMLElement>() {
 export default function ReportPage() {
   const [data, setData] = useState<ReportResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { ref: graphContainerRef, width: graphWidth } = useContainerWidth<HTMLDivElement>();
+  const { ref: graphContainerRef, width: graphWidth } =
+    useContainerWidth<HTMLDivElement>();
 
   useEffect(() => {
     let cancelled = false;
@@ -139,11 +148,16 @@ export default function ReportPage() {
         });
         const json: ReportResponse = await res.json();
         if (cancelled) return;
-        if (!res.ok) throw new Error(json.error ?? "월간 리포트를 불러오지 못했습니다.");
+        if (!res.ok)
+          throw new Error(json.error ?? "월간 리포트를 불러오지 못했습니다.");
         setData(json);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "알 수 없는 오류가 발생했습니다.",
+          );
         }
       }
     })();
@@ -154,7 +168,10 @@ export default function ReportPage() {
   }, []);
 
   const vividnessPct = useMemo(
-    () => (data?.averageVividness != null ? Math.round((data.averageVividness / 5) * 100) : null),
+    () =>
+      data?.averageVividness != null
+        ? Math.round((data.averageVividness / 5) * 100)
+        : null,
     [data],
   );
 
@@ -211,14 +228,20 @@ export default function ReportPage() {
                     auto_awesome
                   </span>
                   <span className="text-label-sm font-label-sm text-primary-container bg-primary/10 px-2 py-1 rounded">
-                    {percentDeltaText(data.totalDreams, data.previousPeriod.totalDreams)}
+                    {percentDeltaText(
+                      data.totalDreams,
+                      data.previousPeriod.totalDreams,
+                    )}
                   </span>
                 </div>
                 <div className="text-on-surface-variant font-label-md text-label-md mb-1">
                   총 기록된 꿈
                 </div>
                 <div className="text-headline-lg font-headline-lg text-on-surface">
-                  {data.totalDreams} <span className="text-body-md font-body-md text-on-surface-variant">건</span>
+                  {data.totalDreams}{" "}
+                  <span className="text-body-md font-body-md text-on-surface-variant">
+                    건
+                  </span>
                 </div>
               </div>
 
@@ -228,14 +251,20 @@ export default function ReportPage() {
                     dark_mode
                   </span>
                   <span className="text-label-sm font-label-sm text-error-container bg-error/10 px-2 py-1 rounded">
-                    {countDeltaText(data.nightmareCount, data.previousPeriod.nightmareCount)}
+                    {countDeltaText(
+                      data.negativeEmotionCount,
+                      data.previousPeriod.negativeEmotionCount,
+                    )}
                   </span>
                 </div>
                 <div className="text-on-surface-variant font-label-md text-label-md mb-1">
                   악몽 발생 횟수
                 </div>
                 <div className="text-headline-lg font-headline-lg text-on-surface">
-                  {data.nightmareCount} <span className="text-body-md font-body-md text-on-surface-variant">건</span>
+                  {data.negativeEmotionCount}{" "}
+                  <span className="text-body-md font-body-md text-on-surface-variant">
+                    건
+                  </span>
                 </div>
               </div>
 
@@ -245,14 +274,19 @@ export default function ReportPage() {
                     visibility
                   </span>
                   <span className="text-label-sm font-label-sm text-tertiary-container bg-tertiary/10 px-2 py-1 rounded">
-                    {vividnessPct != null ? vividnessLabel(vividnessPct) : "데이터 없음"}
+                    {vividnessPct != null
+                      ? vividnessLabel(vividnessPct)
+                      : "데이터 없음"}
                   </span>
                 </div>
                 <div className="text-on-surface-variant font-label-md text-label-md mb-1">
                   평균 선명도
                 </div>
                 <div className="text-headline-lg font-headline-lg text-on-surface">
-                  {vividnessPct ?? "-"} <span className="text-body-md font-body-md text-on-surface-variant">%</span>
+                  {vividnessPct ?? "-"}{" "}
+                  <span className="text-body-md font-body-md text-on-surface-variant">
+                    %
+                  </span>
                 </div>
               </div>
             </div>
@@ -284,8 +318,12 @@ export default function ReportPage() {
                 <>
                   <div className="w-full h-64 flex items-end justify-between gap-1 px-4 border-b border-white/10 pb-2">
                     {data.emotionTrend.map((p) => {
-                      const heightPct = Math.max(4, ((p.averageScore + 100) / 200) * 100);
-                      const opacity = 0.25 + (Math.abs(p.averageScore) / 100) * 0.5;
+                      const heightPct = Math.max(
+                        4,
+                        ((p.averageScore + 100) / 200) * 100,
+                      );
+                      const opacity =
+                        0.25 + (Math.abs(p.averageScore) / 100) * 0.5;
                       const positive = p.averageScore >= 0;
                       return (
                         <div
@@ -300,7 +338,9 @@ export default function ReportPage() {
                   <div className="flex justify-between mt-4 text-label-sm font-label-sm text-on-surface-variant/50">
                     {data.emotionTrend.map((p, i) =>
                       i % emotionChart.labelStep === 0 ? (
-                        <span key={p.date}>{p.date.slice(5).replace("-", "/")}</span>
+                        <span key={p.date}>
+                          {p.date.slice(5).replace("-", "/")}
+                        </span>
                       ) : null,
                     )}
                   </div>
@@ -319,19 +359,27 @@ export default function ReportPage() {
                 <h3 className="font-headline-md text-headline-md text-primary mb-6">
                   인물 관계 네트워크
                 </h3>
-                <div ref={graphContainerRef} className="relative h-80 flex items-center justify-center">
+                <div
+                  ref={graphContainerRef}
+                  className="relative h-80 flex items-center justify-center"
+                >
                   {data.characterNetwork.nodes.length > 0 ? (
                     <ForceGraph2D
                       width={graphWidth}
                       height={320}
                       graphData={{
-                        nodes: data.characterNetwork.nodes.map((n) => ({ id: n.id, val: n.count })),
+                        nodes: data.characterNetwork.nodes.map((n) => ({
+                          id: n.id,
+                          val: n.count,
+                        })),
                         links: data.characterNetwork.links,
                       }}
                       backgroundColor="rgba(0,0,0,0)"
                       nodeLabel="id"
                       linkColor={() => "rgba(192, 193, 255, 0.3)"}
-                      linkWidth={(l: LinkObject) => Math.max(1, (l.value as number) ?? 1)}
+                      linkWidth={(l: LinkObject) =>
+                        Math.max(1, (l.value as number) ?? 1)
+                      }
                       nodeCanvasObject={(
                         node: NodeObject,
                         ctx: CanvasRenderingContext2D,
@@ -339,7 +387,13 @@ export default function ReportPage() {
                       ) => {
                         const radius = 8 + Math.sqrt(node.val ?? 1) * 4;
                         ctx.beginPath();
-                        ctx.arc(node.x ?? 0, node.y ?? 0, radius, 0, 2 * Math.PI);
+                        ctx.arc(
+                          node.x ?? 0,
+                          node.y ?? 0,
+                          radius,
+                          0,
+                          2 * Math.PI,
+                        );
                         ctx.fillStyle = "#c0c1ff";
                         ctx.fill();
 
@@ -348,7 +402,11 @@ export default function ReportPage() {
                         ctx.textAlign = "center";
                         ctx.textBaseline = "middle";
                         ctx.fillStyle = "#07006c";
-                        ctx.fillText(String(node.id ?? ""), node.x ?? 0, node.y ?? 0);
+                        ctx.fillText(
+                          String(node.id ?? ""),
+                          node.x ?? 0,
+                          node.y ?? 0,
+                        );
                       }}
                     />
                   ) : (
@@ -359,7 +417,8 @@ export default function ReportPage() {
                 </div>
                 {topCharacter && (
                   <p className="text-on-surface-variant font-body-md text-body-md mt-4 text-center">
-                    이 기간 꿈에는 &lsquo;{topCharacter.name}&rsquo;이(가) 가장 많이 등장했어요 ({topCharacter.count}회).
+                    이 기간 꿈에는 &lsquo;{topCharacter.name}&rsquo;이(가) 가장
+                    많이 등장했어요 ({topCharacter.count}회).
                   </p>
                 )}
               </section>
@@ -377,11 +436,18 @@ export default function ReportPage() {
                       return (
                         <div key={cluster.clusterId}>
                           <div className="flex justify-between font-label-md text-label-md mb-2">
-                            <span>{cluster.topElement ? `#${cluster.topElement}` : `클러스터 ${cluster.clusterId + 1}`}</span>
+                            <span>
+                              {cluster.topElement
+                                ? `#${cluster.topElement}`
+                                : `클러스터 ${cluster.clusterId + 1}`}
+                            </span>
                             <span className={color.text}>{pct}%</span>
                           </div>
                           <div className="w-full h-3 bg-white/5 rounded-full overflow-hidden">
-                            <div className={`${color.bar} h-full rounded-full`} style={{ width: `${pct}%` }} />
+                            <div
+                              className={`${color.bar} h-full rounded-full`}
+                              style={{ width: `${pct}%` }}
+                            />
                           </div>
                         </div>
                       );
@@ -395,9 +461,12 @@ export default function ReportPage() {
 
                 <div className="mt-8 p-4 bg-primary/5 border border-primary/20 rounded-lg backdrop-blur-xl">
                   <div className="flex gap-3">
-                    <span className="material-symbols-outlined text-primary">psychology</span>
+                    <span className="material-symbols-outlined text-primary">
+                      psychology
+                    </span>
                     <p className="text-label-md font-label-md leading-relaxed">
-                      <strong className="text-primary">이번 기간 요약:</strong> {buildSummaryText(data)}
+                      <strong className="text-primary">이번 기간 요약:</strong>{" "}
+                      {buildSummaryText(data)}
                     </p>
                   </div>
                 </div>

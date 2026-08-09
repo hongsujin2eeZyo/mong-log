@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
-import { EMOTION_SCORE } from "@/lib/emotion-tones";
+import { EMOTION_SCORE, NEGATIVE_EMOTION_TONES } from "@/lib/emotion-tones";
+
+const NEGATIVE_TONES = NEGATIVE_EMOTION_TONES as readonly string[];
 
 interface DreamRow {
   created_at: string;
@@ -19,7 +21,7 @@ interface CountEntry {
 
 interface PeriodStats {
   totalDreams: number;
-  nightmareCount: number;
+  negativeEmotionCount: number;
   averageVividness: number | null;
 }
 
@@ -45,7 +47,9 @@ function computePeriodStats(dreams: DreamRow[]): PeriodStats {
 
   return {
     totalDreams: dreams.length,
-    nightmareCount: dreams.filter((d) => d.emotion_tone === "악몽").length,
+    negativeEmotionCount: dreams.filter(
+      (d) => d.emotion_tone && NEGATIVE_TONES.includes(d.emotion_tone),
+    ).length,
     averageVividness: vividnessValues.length
       ? vividnessValues.reduce((sum, v) => sum + v, 0) / vividnessValues.length
       : null,
