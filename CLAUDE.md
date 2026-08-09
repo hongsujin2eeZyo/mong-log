@@ -14,9 +14,9 @@
 - Supabase (Postgres + pgvector), Supabase Auth (이메일/비밀번호 + 구글 소셜 로그인)
 - Anthropic Claude API (해석 생성, 요소 추출, 클러스터 요약)
 - OpenAI text-embedding-3-small (임베딩), ml-kmeans (클러스터링)
-- OpenAI 이미지 API 또는 Stability AI (꿈 분위기 이미지)
+- OpenAI 이미지 API (gpt-image-1, 꿈 분위기 이미지)
 - YouTube Data API (수면 유도 영상 추천)
-- Recharts (그래프), react-force-graph (인물 네트워크 그래프)
+- 커스텀 SVG 차트(그래프), react-force-graph-2d (인물 네트워크 그래프)
 - 배포: Vercel
 
 ## 핵심 기능

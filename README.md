@@ -20,7 +20,7 @@
 - 버튼 클릭 시 실행되는 패턴 분석 (클러스터링)
 - 월간 리포트 (통계 + 시각화)
 - 유명한 꿈해몽 사전 탭
-- 로그인 없이 체험 가능한 온보딩/데모 모드 (이후 회원가입 유도)
+- 로그인 없이 꿈 기록·AI 해석·꿈 사전 체험 가능 (꿈 목록·패턴 분석·월간 리포트는 로그인 필요)
 
 ## 기술 스택
 
@@ -29,7 +29,7 @@
 | 프레임워크 | Next.js (App Router), Tailwind CSS             |
 | DB / 인증  | Supabase (Postgres + pgvector), Supabase Auth  |
 | AI         | Anthropic Claude API, OpenAI 임베딩/이미지 API |
-| 시각화     | Recharts, react-force-graph                    |
+| 시각화     | 커스텀 SVG 차트, react-force-graph-2d          |
 | 배포       | Vercel                                         |
 
 ## 시작하기
@@ -52,6 +52,9 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 YOUTUBE_API_KEY=
+
+# 아래는 로컬에서 시딩 스크립트(scripts/*.js) 실행할 때만 필요 (배포 환경엔 불필요)
+SUPABASE_SERVICE_ROLE_KEY=
 ```
 
 ### 3. 개발 서버 실행
