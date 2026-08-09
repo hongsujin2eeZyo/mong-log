@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
@@ -23,11 +24,8 @@ const MOOD_OPTIONS = [
   { emoji: "🤔", label: "혼란스러운" },
 ];
 
-function parseCharacterTags(input: string): string[] {
-  return input
-    .split(/\s+/)
-    .map((tag) => tag.replace(/^#/, "").trim())
-    .filter(Boolean);
+function sanitizeTag(input: string): string {
+  return input.replace(/^#/, "").trim();
 }
 
 export default function Home() {
@@ -37,7 +35,7 @@ export default function Home() {
   const [dreamText, setDreamText] = useState("");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [vividness, setVividness] = useState(3);
-  const [tagsInput, setTagsInput] = useState("");
+  const [tagInputs, setTagInputs] = useState<string[]>([""]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +79,20 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  function handleTagChange(index: number, value: string) {
+    setTagInputs((prev) => prev.map((tag, i) => (i === index ? value : tag)));
+  }
+
+  function handleAddTagInput() {
+    setTagInputs((prev) => [...prev, ""]);
+  }
+
+  function handleRemoveTagInput(index: number) {
+    setTagInputs((prev) =>
+      prev.length === 1 ? [""] : prev.filter((_, i) => i !== index),
+    );
+  }
+
   async function handleSubmit() {
     setError(null);
 
@@ -104,7 +116,7 @@ export default function Home() {
           dreamText,
           mood: selectedMood,
           memory_vividness: vividness,
-          character_tags: parseCharacterTags(tagsInput),
+          character_tags: tagInputs.map(sanitizeTag).filter(Boolean),
         }),
       });
 
@@ -170,24 +182,33 @@ export default function Home() {
               꿈을 꿀 때 어떤 기분이었나요?
             </span>
             <div className="flex flex-wrap gap-3">
-              {MOOD_OPTIONS.map((mood) => (
-                <button
-                  key={mood.label}
-                  type="button"
-                  onClick={() =>
-                    setSelectedMood((prev) =>
-                      prev === mood.label ? null : mood.label,
-                    )
-                  }
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full glass-panel border transition-all font-label-md text-label-md active:scale-95 ${
-                    selectedMood === mood.label
-                      ? "bg-primary/20 border-primary"
-                      : "border-primary/20 hover:bg-primary/20"
-                  }`}
-                >
-                  <span>{mood.emoji}</span> {mood.label}
-                </button>
-              ))}
+              {MOOD_OPTIONS.map((mood) => {
+                const isSelected = selectedMood === mood.label;
+                return (
+                  <button
+                    key={mood.label}
+                    type="button"
+                    onClick={() =>
+                      setSelectedMood((prev) =>
+                        prev === mood.label ? null : mood.label,
+                      )
+                    }
+                    aria-pressed={isSelected}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 transition-all font-label-md text-label-md active:scale-95 ${
+                      isSelected
+                        ? "bg-primary/20 border-primary text-primary font-bold shadow-[0_0_15px_rgba(192,193,255,0.4)] scale-105"
+                        : "glass-panel border-primary/20 text-on-surface-variant hover:bg-primary/10 hover:border-primary/50"
+                    }`}
+                  >
+                    <span>{mood.emoji}</span> {mood.label}
+                    {isSelected && (
+                      <span className="material-symbols-outlined text-primary text-[16px]">
+                        check_circle
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -214,15 +235,46 @@ export default function Home() {
             </div>
             <div>
               <span className="block text-primary-fixed font-label-md text-label-md mb-2">
-                등장인물 / 장소 (#태그)
+                등장인물 / 장소 태그
               </span>
-              <input
-                className="w-full bg-surface-container-low/50 border-none focus:ring-1 focus:ring-primary-container rounded-lg px-4 py-2 text-on-surface placeholder:text-on-surface-variant/30 font-label-md text-label-md"
-                placeholder="#바다 #친구 #어머니"
-                type="text"
-                value={tagsInput}
-                onChange={(e) => setTagsInput(e.target.value)}
-              />
+              <div className="flex flex-col gap-2">
+                {tagInputs.map((tag, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <span className="text-on-surface-variant/40 font-label-md text-label-md">
+                      #
+                    </span>
+                    <input
+                      className="flex-1 min-w-0 bg-surface-container-low/50 border-none focus:ring-1 focus:ring-primary-container rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/30 font-label-md text-label-md"
+                      placeholder={
+                        ["바다", "친구", "어머니"][i] ?? "키워드"
+                      }
+                      type="text"
+                      value={tag}
+                      onChange={(e) => handleTagChange(i, e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTagInput(i)}
+                      className="text-on-surface-variant/40 hover:text-error transition-colors active:scale-90 shrink-0"
+                      aria-label="태그 입력칸 삭제"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        close
+                      </span>
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleAddTagInput}
+                  className="flex items-center justify-center gap-1 py-2 rounded-lg border border-dashed border-primary/30 text-primary/70 hover:bg-primary/10 hover:border-primary hover:text-primary transition-all active:scale-95 font-label-md text-label-md"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    add
+                  </span>
+                  키워드 추가
+                </button>
+              </div>
             </div>
           </div>
 
@@ -231,7 +283,7 @@ export default function Home() {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="glow-button w-full py-4 rounded-xl bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-fixed font-headline-md text-headline-md font-bold transition-all flex items-center justify-center gap-2"
+              className="glow-button w-full py-4 rounded-xl bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-fixed font-headline-md text-headline-md font-bold transition-all flex items-center justify-center gap-2 active:scale-95"
             >
               <span
                 className="material-symbols-outlined"
@@ -253,7 +305,10 @@ export default function Home() {
         </div>
 
         <div className="mt-stack-lg grid grid-cols-1 md:grid-cols-3 gap-4 mb-stack-lg">
-          <div className="md:col-span-2 glass-panel p-stack-sm rounded-xl flex items-center gap-4 hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10">
+          <Link
+            href="/dictionary"
+            className="md:col-span-2 glass-panel p-stack-sm rounded-xl flex items-center gap-4 hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10 active:scale-[0.98]"
+          >
             <div className="w-16 h-16 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-primary text-3xl group-hover:scale-110 transition-transform">
                 auto_stories
@@ -267,13 +322,16 @@ export default function Home() {
                 사람들이 가장 많이 찾아보는 꿈의 의미
               </p>
             </div>
-          </div>
-          <div className="glass-panel p-stack-sm rounded-xl flex flex-col items-center justify-center text-center hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10">
+          </Link>
+          <Link
+            href="/patterns"
+            className="glass-panel p-stack-sm rounded-xl flex flex-col items-center justify-center text-center hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10 active:scale-[0.98]"
+          >
             <span className="material-symbols-outlined text-secondary text-2xl mb-2 group-hover:rotate-12 transition-transform">
               insights
             </span>
             <span className="font-label-md text-on-surface">분석 트렌드</span>
-          </div>
+          </Link>
         </div>
       </main>
 
