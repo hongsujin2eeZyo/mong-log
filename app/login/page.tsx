@@ -131,6 +131,21 @@ export default function LoginPage() {
     setError(null);
     const redirectTo = `${window.location.origin}/auth/callback`;
 
+    const {
+      data: { session: currentSession },
+    } = await supabase.auth.getSession();
+
+    if (currentSession?.user.is_anonymous) {
+      // 익명 세션으로 이미 기록해둔 꿈이 있을 수 있으니, 새 계정을 만드는 대신
+      // 지금 익명 계정에 구글 계정을 연결해서 user_id(=기록)를 그대로 유지한다.
+      const { error: linkError } = await supabase.auth.linkIdentity({
+        provider: "google",
+        options: { redirectTo },
+      });
+      if (linkError) setError(translateAuthError(linkError.message));
+      return;
+    }
+
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
