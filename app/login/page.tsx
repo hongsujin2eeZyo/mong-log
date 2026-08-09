@@ -2,10 +2,27 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { ensureAnonymousSession } from "@/lib/auth-client";
 
 type Mode = "login" | "signup";
+
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  "Invalid login credentials": "이메일 또는 비밀번호가 올바르지 않습니다.",
+  "Email not confirmed": "이메일 인증이 완료되지 않았습니다. 메일함을 확인해주세요.",
+  "User already registered": "이미 가입된 이메일입니다.",
+  "Password should be at least 6 characters":
+    "비밀번호는 6자 이상이어야 합니다.",
+  "Anonymous sign-ins are disabled":
+    "일시적으로 로그인할 수 없습니다. 잠시 후 다시 시도해주세요.",
+  "email rate limit exceeded":
+    "이메일 발송 한도를 초과했습니다. 잠시 후 다시 시도해주세요.",
+};
+
+function translateAuthError(message: string): string {
+  return AUTH_ERROR_MESSAGES[message] ?? message;
+}
 
 function GoogleIcon() {
   return (
@@ -71,30 +88,25 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "문제가 발생했습니다.");
+      setError(
+        err instanceof Error
+          ? translateAuthError(err.message)
+          : "문제가 발생했습니다.",
+      );
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleOAuth(provider: "google") {
+  async function handleGoogleLogin() {
     setError(null);
     const redirectTo = `${window.location.origin}/auth/callback`;
 
-    if (mode === "signup") {
-      await ensureAnonymousSession();
-      const { error: linkError } = await supabase.auth.linkIdentity({
-        provider,
-        options: { redirectTo },
-      });
-      if (linkError) setError(linkError.message);
-    } else {
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo },
-      });
-      if (oauthError) setError(oauthError.message);
-    }
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+    if (oauthError) setError(translateAuthError(oauthError.message));
   }
 
   return (
@@ -109,8 +121,13 @@ export default function LoginPage() {
               auto_awesome
             </span>
           </div>
-          <h1 className="font-display-lg text-display-lg bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
-            MongLog
+          <h1 className="font-display-lg text-display-lg mb-2">
+            <Link
+              href="/"
+              className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent hover:opacity-80 transition-opacity active:scale-95 inline-block"
+            >
+              MongLog
+            </Link>
           </h1>
           <p className="font-body-md text-on-surface-variant max-w-[300px] mx-auto">
             당신의 무의식 속으로 들어가 꿈의 풍경을 탐험해보세요.
@@ -223,7 +240,7 @@ export default function LoginPage() {
             </div>
 
             {mode === "login" && (
-              <div className="flex items-center justify-between py-2">
+              <div className="flex items-center py-2">
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input
                     type="checkbox"
@@ -234,12 +251,6 @@ export default function LoginPage() {
                     로그인 상태 유지
                   </span>
                 </label>
-                <a
-                  href="#"
-                  className="font-label-sm text-label-sm text-primary hover:text-secondary-fixed transition-colors"
-                >
-                  비밀번호를 잊으셨나요?
-                </a>
               </div>
             )}
 
@@ -265,25 +276,29 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="relative my-8 text-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/5" />
-            </div>
-            <span className="relative bg-surface-container px-4 font-label-sm text-label-sm text-on-surface-variant/60 uppercase tracking-widest">
-              또는 SNS 계정으로 연결
-            </span>
-          </div>
+          {mode === "login" && (
+            <>
+              <div className="relative my-8 text-center">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-white/5" />
+                </div>
+                <span className="relative bg-surface-container px-4 font-label-sm text-label-sm text-on-surface-variant/60 uppercase tracking-widest">
+                  또는 SNS 계정으로 연결
+                </span>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => handleOAuth("google")}
-            className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-all active:scale-95"
-          >
-            <GoogleIcon />
-            <span className="font-label-sm text-label-sm text-on-surface">
-              Google
-            </span>
-          </button>
+              <button
+                type="button"
+                onClick={handleGoogleLogin}
+                className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-all active:scale-95"
+              >
+                <GoogleIcon />
+                <span className="font-label-sm text-label-sm text-on-surface">
+                  Google
+                </span>
+              </button>
+            </>
+          )}
         </div>
 
         <footer className="mt-8 text-center">
