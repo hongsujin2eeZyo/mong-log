@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+import { TagListInput } from "@/components/TagListInput";
 import { ensureAnonymousSession } from "@/lib/auth-client";
 import {
   RESULT_STORAGE_KEY,
@@ -28,6 +29,21 @@ function sanitizeTag(input: string): string {
   return input.replace(/^#/, "").trim();
 }
 
+function useTagListInput() {
+  const [tags, setTags] = useState<string[]>([""]);
+
+  return {
+    tags,
+    onChange: (index: number, value: string) =>
+      setTags((prev) => prev.map((t, i) => (i === index ? value : t))),
+    onAdd: () => setTags((prev) => [...prev, ""]),
+    onRemove: (index: number) =>
+      setTags((prev) =>
+        prev.length === 1 ? [""] : prev.filter((_, i) => i !== index),
+      ),
+  };
+}
+
 export default function Home() {
   const router = useRouter();
   const particleContainerRef = useRef<HTMLDivElement>(null);
@@ -35,7 +51,8 @@ export default function Home() {
   const [dreamText, setDreamText] = useState("");
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [vividness, setVividness] = useState(3);
-  const [tagInputs, setTagInputs] = useState<string[]>([""]);
+  const characterTags = useTagListInput();
+  const locationTags = useTagListInput();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,20 +96,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  function handleTagChange(index: number, value: string) {
-    setTagInputs((prev) => prev.map((tag, i) => (i === index ? value : tag)));
-  }
-
-  function handleAddTagInput() {
-    setTagInputs((prev) => [...prev, ""]);
-  }
-
-  function handleRemoveTagInput(index: number) {
-    setTagInputs((prev) =>
-      prev.length === 1 ? [""] : prev.filter((_, i) => i !== index),
-    );
-  }
-
   async function handleSubmit() {
     setError(null);
 
@@ -116,7 +119,8 @@ export default function Home() {
           dreamText,
           mood: selectedMood,
           memory_vividness: vividness,
-          character_tags: tagInputs.map(sanitizeTag).filter(Boolean),
+          character_tags: characterTags.tags.map(sanitizeTag).filter(Boolean),
+          location_tags: locationTags.tags.map(sanitizeTag).filter(Boolean),
         }),
       });
 
@@ -212,69 +216,51 @@ export default function Home() {
             </div>
           </div>
 
+          <div className="mb-stack-md">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-primary-fixed font-label-md text-label-md">
+                기억의 선명도
+              </span>
+              <span className="text-primary font-bold">{vividness}</span>
+            </div>
+            <input
+              className="w-full"
+              type="range"
+              min={1}
+              max={5}
+              value={vividness}
+              onChange={(e) => setVividness(Number(e.target.value))}
+            />
+            <div className="flex justify-between mt-1 text-[10px] text-on-surface-variant/50 font-label-sm">
+              <span>흐릿함</span>
+              <span>생생함</span>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-stack-md mb-stack-lg">
             <div>
-              <div className="flex justify-between items-center mb-2">
-                <span className="text-primary-fixed font-label-md text-label-md">
-                  기억의 선명도
-                </span>
-                <span className="text-primary font-bold">{vividness}</span>
-              </div>
-              <input
-                className="w-full"
-                type="range"
-                min={1}
-                max={5}
-                value={vividness}
-                onChange={(e) => setVividness(Number(e.target.value))}
+              <span className="block text-primary-fixed font-label-md text-label-md mb-2">
+                등장인물 태그
+              </span>
+              <TagListInput
+                tags={characterTags.tags}
+                onChange={characterTags.onChange}
+                onAdd={characterTags.onAdd}
+                onRemove={characterTags.onRemove}
+                placeholders={["친구", "어머니", "선생님"]}
               />
-              <div className="flex justify-between mt-1 text-[10px] text-on-surface-variant/50 font-label-sm">
-                <span>흐릿함</span>
-                <span>생생함</span>
-              </div>
             </div>
             <div>
               <span className="block text-primary-fixed font-label-md text-label-md mb-2">
-                등장인물 / 장소 태그
+                장소 태그
               </span>
-              <div className="flex flex-col gap-2">
-                {tagInputs.map((tag, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="text-on-surface-variant/40 font-label-md text-label-md">
-                      #
-                    </span>
-                    <input
-                      className="flex-1 min-w-0 bg-surface-container-low/50 border-none focus:ring-1 focus:ring-primary-container rounded-lg px-3 py-2 text-on-surface placeholder:text-on-surface-variant/30 font-label-md text-label-md"
-                      placeholder={
-                        ["바다", "친구", "어머니"][i] ?? "키워드"
-                      }
-                      type="text"
-                      value={tag}
-                      onChange={(e) => handleTagChange(i, e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTagInput(i)}
-                      className="text-on-surface-variant/40 hover:text-error transition-colors active:scale-90 shrink-0"
-                      aria-label="태그 입력칸 삭제"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">
-                        close
-                      </span>
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={handleAddTagInput}
-                  className="flex items-center justify-center gap-1 py-2 rounded-lg border border-dashed border-primary/30 text-primary/70 hover:bg-primary/10 hover:border-primary hover:text-primary transition-all active:scale-95 font-label-md text-label-md"
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    add
-                  </span>
-                  키워드 추가
-                </button>
-              </div>
+              <TagListInput
+                tags={locationTags.tags}
+                onChange={locationTags.onChange}
+                onAdd={locationTags.onAdd}
+                onRemove={locationTags.onRemove}
+                placeholders={["바다", "학교", "옛날 우리 집"]}
+              />
             </div>
           </div>
 

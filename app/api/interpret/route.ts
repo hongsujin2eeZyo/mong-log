@@ -4,7 +4,7 @@ import { generateInterpretation } from "@/lib/claude";
 import { getScopedSupabase } from "@/lib/supabase";
 
 export async function POST(request: NextRequest) {
-  const { dreamText, mood, memory_vividness, character_tags } =
+  const { dreamText, mood, memory_vividness, character_tags, location_tags } =
     await request.json();
 
   if (typeof dreamText !== "string" || !dreamText.trim()) {
@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
         mood: mood ?? null,
         memory_vividness: memory_vividness ?? null,
         character_tags: character_tags ?? null,
+        location_tags: location_tags ?? null,
         interpretation: combinedInterpretation,
         interpretation_sources: interpretationSources,
         elements: result.elements,
