@@ -32,6 +32,34 @@ function mostFrequent(values: string[], topN: number): string[] {
 
 export async function POST(request: NextRequest) {
   const db = getScopedSupabase(request);
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+
+  // 하루 1회 제한: 클러스터링/Claude 호출 전에 먼저 확인해서 불필요한 비용을 막는다.
+  if (user) {
+    const todayStart = new Date();
+    todayStart.setUTCHours(0, 0, 0, 0);
+
+    const { count, error: runCountError } = await db
+      .from("pattern_analysis_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", todayStart.toISOString());
+
+    if (runCountError) {
+      console.error("일일 제한 확인 실패:", runCountError.message);
+    } else if ((count ?? 0) >= 1) {
+      return NextResponse.json(
+        {
+          error:
+            "패턴 분석은 하루에 한 번만 가능해요. 내일 다시 시도해주세요.",
+        },
+        { status: 429 },
+      );
+    }
+  }
+
   const { data, error } = await db
     .from("dreams")
     .select("id, elements, emotion_tone, embedding, created_at")
@@ -110,6 +138,15 @@ export async function POST(request: NextRequest) {
       emotionTone: d.emotion_tone as string,
       score: EMOTION_SCORE[d.emotion_tone as string] ?? 0,
     }));
+
+  if (user) {
+    const { error: logError } = await db
+      .from("pattern_analysis_runs")
+      .insert({ user_id: user.id });
+    if (logError) {
+      console.error("패턴 분석 실행 기록 실패:", logError.message);
+    }
+  }
 
   return NextResponse.json({
     totalDreams: dreams.length,
