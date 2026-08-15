@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { TagListInput } from "@/components/TagListInput";
+import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { ensureAnonymousSession } from "@/lib/auth-client";
 import {
   RESULT_STORAGE_KEY,
@@ -23,6 +24,15 @@ const MOOD_OPTIONS = [
   { emoji: "😰", label: "불안한" },
   { emoji: "😮", label: "놀라운" },
   { emoji: "🤔", label: "혼란스러운" },
+];
+
+const INTERPRET_LOADING_MESSAGES = [
+  "무의식의 서랍을 하나씩 열어보는 중이에요...",
+  "꿈 속 상징들을 사전에서 찾아보는 중...",
+  "전통 해몽가에게 자문을 구하는 중...",
+  "심리학자의 시선으로 다시 들여다보는 중...",
+  "흩어진 실마리들을 하나로 엮는 중...",
+  "당신만을 위한 문장을 고르는 중...",
 ];
 
 function sanitizeTag(input: string): string {
@@ -143,6 +153,13 @@ export default function Home() {
 
   return (
     <div className="font-body-md text-body-md min-h-screen flex flex-col items-center">
+      {loading && (
+        <LoadingOverlay
+          title="당신의 꿈을 해석하고 있어요"
+          messages={INTERPRET_LOADING_MESSAGES}
+        />
+      )}
+
       {/* 배경 그라디언트 + 떠다니는 파티클 */}
       <div className="fixed inset-0 -z-10 opacity-40">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#1000a9_0%,_transparent_70%)]" />

@@ -8,6 +8,15 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { AuthGate } from "@/components/AuthGate";
+import { LoadingOverlay } from "@/components/LoadingOverlay";
+
+const PATTERN_LOADING_MESSAGES = [
+  "지금까지의 꿈을 한자리에 모으는 중이에요...",
+  "비슷한 분위기의 꿈들끼리 짝짓는 중...",
+  "자주 등장하는 상징을 찾아내는 중...",
+  "감정의 흐름을 그래프로 그려보는 중...",
+  "발견한 패턴에 이름을 붙이는 중...",
+];
 
 interface ClusterResult {
   clusterId: number;
@@ -225,6 +234,13 @@ export default function PatternsPage() {
 
   return (
     <div className="font-body-md text-body-md min-h-screen flex flex-col items-center">
+      {status === "loading" && (
+        <LoadingOverlay
+          title="패턴을 분석하고 있어요"
+          messages={PATTERN_LOADING_MESSAGES}
+        />
+      )}
+
       <Header />
 
       <main className="max-w-[1200px] w-full mx-auto px-margin-desktop py-stack-lg flex-grow">

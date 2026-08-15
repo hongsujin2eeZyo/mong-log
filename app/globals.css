@@ -187,6 +187,17 @@ input[type="range"]::-webkit-slider-thumb {
   }
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .material-symbols-outlined {
   font-variation-settings:
     "FILL" 0,
