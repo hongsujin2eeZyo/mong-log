@@ -70,6 +70,20 @@ export default function LoginPage() {
     }
   }, []);
 
+  // 이미 실제 계정으로 로그인된 상태에서 이 페이지에 접근하면, 회원가입 폼을 통해
+  // 실수로 자신의 계정 이메일/비밀번호를 덮어쓸 수 있으므로 홈으로 돌려보낸다.
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!cancelled && session && !session.user.is_anonymous) {
+        router.replace("/");
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -92,6 +106,16 @@ export default function LoginPage() {
 
         router.push("/");
       } else {
+        // ensureAnonymousSession()은 이미 세션이 있으면(익명이든 실계정이든) 그대로 반환하므로,
+        // 다른 탭 등에서 이미 실제 계정으로 로그인된 상태라면 여기서 updateUser를 호출했을 때
+        // 그 계정의 이메일/비밀번호를 덮어써버릴 수 있다. 회원가입 진행 전에 다시 한번 확인한다.
+        const {
+          data: { session: existingSession },
+        } = await supabase.auth.getSession();
+        if (existingSession && !existingSession.user.is_anonymous) {
+          throw new Error("이미 로그인되어 있어요. 로그아웃 후 다시 시도해주세요.");
+        }
+
         // 회원가입: 기존 익명 세션을 실제 계정으로 전환해 그동안 기록한 꿈을 그대로 유지한다.
         await ensureAnonymousSession();
         const { data, error: updateError } = await supabase.auth.updateUser(
