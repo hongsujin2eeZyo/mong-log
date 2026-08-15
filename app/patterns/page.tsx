@@ -3,14 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthGate } from "@/lib/use-auth-gate";
+import { kstDateKey } from "@/lib/kst-date";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 import { AuthGate } from "@/components/AuthGate";
-
-function patternsStorageKey(userId: string): string {
-  return `mong-log:last-patterns-result:${userId}`;
-}
 
 interface ClusterResult {
   clusterId: number;
@@ -40,6 +37,17 @@ interface AnalyzeResponse {
   topSymbols: TopSymbol[];
   emotionTrend: EmotionPoint[];
   error?: string;
+}
+
+interface HistoryRun {
+  id: string;
+  created_at: string;
+  result: AnalyzeResponse;
+}
+
+function formatRunDate(iso: string): string {
+  const [y, m, d] = kstDateKey(iso).split("-").map(Number);
+  return `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")}`;
 }
 
 const CLUSTER_ICONS = [
@@ -130,30 +138,58 @@ export default function PatternsPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<AnalyzeResponse | null>(null);
+  const [history, setHistory] = useState<HistoryRun[] | null>(null);
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
 
-  // 페이지를 벗어났다 돌아와도 마지막 분석 결과를 그대로 보여주기 위해
-  // sessionStorage에 캐시해둔 결과가 있으면 복원한다. 계정을 전환했을 때 다른 사람의
-  // 캐시된 결과가 보이지 않도록, 로그인한 사용자 id별로 캐시 키를 분리한다.
+  async function fetchHistory(currentSession: NonNullable<typeof session>) {
+    const res = await fetch("/api/analyze-patterns", {
+      headers: { Authorization: `Bearer ${currentSession.access_token}` },
+    });
+    const json: { runs?: HistoryRun[]; error?: string } = await res.json();
+    if (!res.ok) return null;
+
+    const runs = json.runs ?? [];
+    setHistory(runs);
+    return runs;
+  }
+
+  // 로그인한 계정의 과거 분석 기록을 불러와, 있으면 가장 최근 기록을 기본으로 보여준다.
+  // 계정을 전환했을 때 다른 사람의 기록이 섞여 보이지 않도록 사용자 id가 바뀔 때마다 다시 불러온다.
   useEffect(() => {
-    const userId = session?.user.id;
-    if (!userId) return;
-
-    const key = patternsStorageKey(userId);
-    const cached = sessionStorage.getItem(key);
-    if (!cached) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- 계정 전환 시 이전 사용자의 결과가 남아있지 않도록 초기화
-      setData(null);
-      setStatus("idle");
+    if (!session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 로그아웃 등으로 세션이 사라지면 이전 계정의 기록을 즉시 비워야 한다
+      setHistory(null);
+      setSelectedRunId(null);
       return;
     }
-    try {
-      const parsed: AnalyzeResponse = JSON.parse(cached);
-      setData(parsed);
-      setStatus("done");
-    } catch {
-      sessionStorage.removeItem(key);
-    }
+
+    let cancelled = false;
+
+    fetchHistory(session).then((runs) => {
+      if (cancelled || !runs) return;
+      if (runs.length > 0) {
+        setData(runs[0].result);
+        setSelectedRunId(runs[0].id);
+        setStatus("done");
+      } else {
+        setData(null);
+        setSelectedRunId(null);
+        setStatus("idle");
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchHistory는 session에서 파생될 뿐 안정적인 참조가 필요 없다
   }, [session?.user.id]);
+
+  function handleSelectRun(run: HistoryRun) {
+    setData(run.result);
+    setSelectedRunId(run.id);
+    setStatus("done");
+    setError(null);
+  }
 
   async function handleAnalyze() {
     if (!session) return;
@@ -173,10 +209,11 @@ export default function PatternsPage() {
 
       setData(json);
       setStatus("done");
-      sessionStorage.setItem(
-        patternsStorageKey(session.user.id),
-        JSON.stringify(json),
-      );
+
+      const runs = await fetchHistory(session);
+      if (runs && runs.length > 0) {
+        setSelectedRunId(runs[0].id);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.");
       setStatus("error");
@@ -236,6 +273,38 @@ export default function PatternsPage() {
             )}
           </button>
         </div>
+
+        {history && history.length > 0 && (
+          <div className="mb-stack-lg">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="material-symbols-outlined text-on-surface-variant/70 text-[18px]">
+                history
+              </span>
+              <span className="font-label-md text-label-md text-on-surface-variant">
+                지난 분석 기록
+              </span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {history.map((run) => {
+                const isSelected = run.id === selectedRunId;
+                return (
+                  <button
+                    key={run.id}
+                    type="button"
+                    onClick={() => handleSelectRun(run)}
+                    className={`shrink-0 px-4 py-2 rounded-full font-label-sm text-label-sm transition-all active:scale-95 ${
+                      isSelected
+                        ? "bg-primary/20 border border-primary text-primary font-bold"
+                        : "bg-white/5 border border-white/10 text-on-surface-variant hover:bg-white/10"
+                    }`}
+                  >
+                    {formatRunDate(run.created_at)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {status === "error" && error && (
           <div className="mb-stack-lg p-6 rounded-2xl bg-error-container/10 border border-error/20 flex items-center gap-3">

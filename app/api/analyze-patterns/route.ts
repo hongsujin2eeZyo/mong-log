@@ -139,19 +139,51 @@ export async function POST(request: NextRequest) {
       score: EMOTION_SCORE[d.emotion_tone as string] ?? 0,
     }));
 
+  const result = {
+    totalDreams: dreams.length,
+    clusters,
+    topSymbols,
+    emotionTrend,
+  };
+
   if (user) {
     const { error: logError } = await db
       .from("pattern_analysis_runs")
-      .insert({ user_id: user.id });
+      .insert({ user_id: user.id, result });
     if (logError) {
       console.error("패턴 분석 실행 기록 실패:", logError.message);
     }
   }
 
-  return NextResponse.json({
-    totalDreams: dreams.length,
-    clusters,
-    topSymbols,
-    emotionTrend,
-  });
+  return NextResponse.json(result);
+}
+
+/** 이 사용자가 과거에 실행했던 패턴 분석 기록 목록을 최신순으로 반환한다. */
+export async function GET(request: NextRequest) {
+  const db = getScopedSupabase(request);
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+  }
+
+  const { data, error } = await db
+    .from("pattern_analysis_runs")
+    .select("id, created_at, result")
+    .eq("user_id", user.id)
+    .not("result", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    console.error(error);
+    return NextResponse.json(
+      { error: "분석 기록 조회 중 오류가 발생했습니다." },
+      { status: 500 },
+    );
+  }
+
+  return NextResponse.json({ runs: data ?? [] });
 }
