@@ -334,7 +334,7 @@ export default function DreamsPage() {
                         onClick={() => setSelectedDate(cell.key)}
                         className={`relative group h-24 sm:h-32 p-3 text-left border border-white/5 transition-colors ${
                           isSelected
-                            ? "bg-primary/10 ring-2 ring-primary"
+                            ? "bg-primary/10 ring-2 ring-inset ring-primary"
                             : first
                               ? "bg-surface/50 hover:bg-white/5 cursor-pointer"
                               : "bg-surface/50 cursor-default"
