@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 import { EMOTION_SCORE, NEGATIVE_EMOTION_TONES } from "@/lib/emotion-tones";
+import { kstDateKey } from "@/lib/kst-date";
 
 const NEGATIVE_TONES = NEGATIVE_EMOTION_TONES as readonly string[];
 
@@ -60,7 +61,7 @@ function buildEmotionTrend(dreams: DreamRow[]) {
   const byDate = new Map<string, { tones: string[]; scores: number[] }>();
   for (const dream of dreams) {
     if (!dream.emotion_tone) continue;
-    const date = dream.created_at.slice(0, 10);
+    const date = kstDateKey(dream.created_at);
     const entry = byDate.get(date) ?? { tones: [], scores: [] };
     entry.tones.push(dream.emotion_tone);
     entry.scores.push(EMOTION_SCORE[dream.emotion_tone] ?? 0);

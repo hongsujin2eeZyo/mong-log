@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { searchSymbols } from "@/lib/rag";
 import { generateInterpretation } from "@/lib/claude";
 import { getScopedSupabase } from "@/lib/supabase";
+import { kstDayStart } from "@/lib/kst-date";
 
 export async function POST(request: NextRequest) {
   const { dreamText, mood, memory_vividness, character_tags, location_tags } =
@@ -24,8 +25,7 @@ export async function POST(request: NextRequest) {
 
     // 하루 1회 제한: Claude/OpenAI 호출 전에 먼저 확인해서 불필요한 비용을 막는다.
     if (user) {
-      const todayStart = new Date();
-      todayStart.setUTCHours(0, 0, 0, 0);
+      const todayStart = kstDayStart();
 
       const { count, error: countError } = await db
         .from("dreams")

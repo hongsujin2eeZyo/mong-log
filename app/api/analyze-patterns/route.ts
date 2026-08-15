@@ -3,6 +3,7 @@ import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 import { generateClusterInsight } from "@/lib/claude";
 import { EMOTION_SCORE } from "@/lib/emotion-tones";
+import { kstDayStart, kstWeekday } from "@/lib/kst-date";
 
 interface DreamRow {
   id: string;
@@ -38,8 +39,7 @@ export async function POST(request: NextRequest) {
 
   // 하루 1회 제한: 클러스터링/Claude 호출 전에 먼저 확인해서 불필요한 비용을 막는다.
   if (user) {
-    const todayStart = new Date();
-    todayStart.setUTCHours(0, 0, 0, 0);
+    const todayStart = kstDayStart();
 
     const { count, error: runCountError } = await db
       .from("pattern_analysis_runs")
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
     .filter((d) => d.emotion_tone)
     .map((d) => ({
       date: d.created_at,
-      label: WEEKDAY_LABELS[new Date(d.created_at).getDay()],
+      label: WEEKDAY_LABELS[kstWeekday(d.created_at)],
       emotionTone: d.emotion_tone as string,
       score: EMOTION_SCORE[d.emotion_tone as string] ?? 0,
     }));

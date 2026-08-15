@@ -8,6 +8,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { supabase } from "@/lib/supabase";
 import { useAuthGate } from "@/lib/use-auth-gate";
 import { EMOTION_TONES } from "@/lib/emotion-tones";
+import { kstDateKey } from "@/lib/kst-date";
 
 interface DreamRow {
   id: string;
@@ -44,13 +45,16 @@ const DREAM_SELECT_COLUMNS =
 
 const PAGE_SIZE = 10;
 
+// 목록 뷰의 날짜 표시와 달력 뷰의 날짜 그룹핑이 서로 다른 방식(브라우저 로컬 시간 vs UTC 문자열
+// 절삭)으로 계산되면 자정 근처(00~09시 KST)에 기록한 꿈이 서로 다른 날짜로 보일 수 있다.
+// 두 함수 모두 KST 기준 날짜 키를 공유해서 항상 같은 날짜를 가리키게 한다.
 function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}`;
+  const [y, m, d] = dayKey(iso).split("-").map(Number);
+  return `${y}. ${m}. ${d}`;
 }
 
 function dayKey(iso: string): string {
-  return iso.slice(0, 10);
+  return kstDateKey(iso);
 }
 
 export default function DreamsPage() {
