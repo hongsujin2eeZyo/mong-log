@@ -99,8 +99,10 @@ export async function generateClusterInsight(
   dominantEmotionTone: string,
   size: number,
 ): Promise<ClusterInsightResult> {
+  // 클러스터 제목/한두 문장짜리 인사이트는 짧고 가벼운 생성 작업이라, 품질이 중요한
+  // 꿈 해석(generateInterpretation)과 달리 더 빠른 sonnet으로 레이턴시를 줄인다.
   const response = await anthropic.messages.create({
-    model: "claude-opus-5",
+    model: "claude-sonnet-5",
     max_tokens: 512,
     thinking: { type: "disabled" },
     output_config: {
