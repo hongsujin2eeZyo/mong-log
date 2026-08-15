@@ -1,10 +1,12 @@
 export const DICTIONARY_CATEGORIES = [
   "신체/질병",
-  "자연/재해",
+  "자연/초자연",
   "동물",
   "불안/혼란",
   "성취/전환",
   "태몽",
+  "재물",
+  "관계",
 ] as const;
 
 export type DictionaryCategory = (typeof DICTIONARY_CATEGORIES)[number];
@@ -47,7 +49,7 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
   },
   "물에 빠지는 꿈": {
     icon: "waves",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["감정 압도", "무의식"],
   },
   "날아다니는 꿈": {
@@ -67,7 +69,7 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
   },
   "불이 나는 꿈": {
     icon: "local_fire_department",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["열정", "변화"],
   },
   "죽음을 보는 꿈": {
@@ -123,22 +125,22 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
   },
   "지진이 나는 꿈": {
     icon: "warning",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["기반 흔들림", "불안"],
   },
   "눈이 오는 꿈": {
     icon: "ac_unit",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["재물", "평온"],
   },
   "무지개를 보는 꿈": {
     icon: "flare",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["희망", "좋은 소식"],
   },
   "홍수가 나는 꿈": {
     icon: "flood",
-    category: "자연/재해",
+    category: "자연/초자연",
     tags: ["과부하", "통제 상실"],
   },
   "개가 나오는 꿈": {
@@ -220,6 +222,233 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
     icon: "diamond",
     category: "태몽",
     tags: ["총명함", "복"],
+  },
+  "돼지가 나오는 꿈": {
+    icon: "savings",
+    category: "동물",
+    tags: ["재물운", "길몽"],
+  },
+  "호랑이가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["권위", "용맹"],
+  },
+  "소가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["근면", "재물"],
+  },
+  "쥐가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["잔걱정", "다산"],
+  },
+  "거북이가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["장수", "안정"],
+  },
+  "용이 나오는 꿈": {
+    icon: "auto_awesome",
+    category: "동물",
+    tags: ["권세", "성취"],
+  },
+  "코끼리가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["지혜", "든든함"],
+  },
+  "말이 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["출세", "활력"],
+  },
+  "곰이 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["힘", "인내"],
+  },
+  "여우가 나오는 꿈": {
+    icon: "pets",
+    category: "동물",
+    tags: ["영민함", "경계"],
+  },
+  "손톱이 길어지는 꿈": {
+    icon: "back_hand",
+    category: "신체/질병",
+    tags: ["재물", "소유욕"],
+  },
+  "눈썹이 빠지는 꿈": {
+    icon: "visibility_off",
+    category: "신체/질병",
+    tags: ["체면", "인연"],
+  },
+  "몸에 털이 나는 꿈": {
+    icon: "pets",
+    category: "신체/질병",
+    tags: ["활력", "본능"],
+  },
+  "아이로 돌아가는 꿈": {
+    icon: "child_care",
+    category: "신체/질병",
+    tags: ["퇴행", "순수함"],
+  },
+  "키가 커지는 꿈": {
+    icon: "trending_up",
+    category: "신체/질병",
+    tags: ["성장", "자신감"],
+  },
+  "로또에 당첨되는 꿈": {
+    icon: "confirmation_number",
+    category: "재물",
+    tags: ["횡재", "기대"],
+  },
+  "지갑을 잃어버리는 꿈": {
+    icon: "account_balance_wallet",
+    category: "재물",
+    tags: ["손실", "불안"],
+  },
+  "금덩이를 얻는 꿈": {
+    icon: "diamond",
+    category: "재물",
+    tags: ["재물", "길몽"],
+  },
+  "빚을 갚는 꿈": {
+    icon: "payments",
+    category: "재물",
+    tags: ["해방감", "책임"],
+  },
+  "옛 애인이 나오는 꿈": {
+    icon: "history",
+    category: "관계",
+    tags: ["미련", "회상"],
+  },
+  "짝사랑하는 사람이 나오는 꿈": {
+    icon: "favorite_border",
+    category: "관계",
+    tags: ["갈망", "설렘"],
+  },
+  "죽은 사람이 나오는 꿈": {
+    icon: "self_improvement",
+    category: "관계",
+    tags: ["그리움", "애도"],
+    caution: true,
+  },
+  "아기를 안는 꿈": {
+    icon: "child_friendly",
+    category: "관계",
+    tags: ["새로운 시작", "돌봄"],
+  },
+  "낯선 사람과 싸우는 꿈": {
+    icon: "sports_kabaddi",
+    category: "관계",
+    tags: ["내적 갈등", "스트레스"],
+  },
+  "부모님이 우는 꿈": {
+    icon: "sentiment_very_dissatisfied",
+    category: "관계",
+    tags: ["걱정", "죄책감"],
+  },
+  "화장실을 못 찾는 꿈": {
+    icon: "wc",
+    category: "불안/혼란",
+    tags: ["답답함", "긴장"],
+  },
+  "엘리베이터를 타는 꿈": {
+    icon: "elevator",
+    category: "성취/전환",
+    tags: ["지위 변화", "통제감"],
+  },
+  "계단을 오르내리는 꿈": {
+    icon: "stairs",
+    category: "성취/전환",
+    tags: ["성취", "노력"],
+  },
+  "비행기를 놓치는 꿈": {
+    icon: "flight",
+    category: "불안/혼란",
+    tags: ["기회 상실", "조급함"],
+  },
+  "브레이크가 안 듣는 꿈": {
+    icon: "directions_car",
+    category: "불안/혼란",
+    tags: ["통제 상실", "불안"],
+  },
+  "감옥에 갇히는 꿈": {
+    icon: "lock",
+    category: "불안/혼란",
+    tags: ["억압", "답답함"],
+  },
+  "밥을 먹는 꿈": {
+    icon: "restaurant",
+    category: "성취/전환",
+    tags: ["충족감", "안정"],
+  },
+  "과일을 따는 꿈": {
+    icon: "nutrition",
+    category: "성취/전환",
+    tags: ["결실", "성과"],
+  },
+  "쌀을 씻거나 담는 꿈": {
+    icon: "rice_bowl",
+    category: "재물",
+    tags: ["재물", "풍요"],
+  },
+  "반지를 잃어버리는 꿈": {
+    icon: "diamond",
+    category: "관계",
+    tags: ["관계 불안", "손실"],
+  },
+  "신발을 잃어버리는 꿈": {
+    icon: "directions_walk",
+    category: "불안/혼란",
+    tags: ["방향 상실", "불안정"],
+  },
+  "귀신을 보는 꿈": {
+    icon: "nightlight",
+    category: "자연/초자연",
+    tags: ["억눌린 감정", "경고"],
+    caution: true,
+  },
+  "조상이 나오는 꿈": {
+    icon: "self_improvement",
+    category: "자연/초자연",
+    tags: ["조언", "보호"],
+  },
+  "부처님이나 절이 나오는 꿈": {
+    icon: "temple_buddhist",
+    category: "자연/초자연",
+    tags: ["평온", "깨달음"],
+  },
+  "하늘에서 빛이 내려오는 꿈": {
+    icon: "wb_sunny",
+    category: "자연/초자연",
+    tags: ["계시", "축복"],
+  },
+  "우주나 은하수를 보는 꿈": {
+    icon: "auto_awesome",
+    category: "자연/초자연",
+    tags: ["초월", "가능성"],
+  },
+  "호박을 따는 태몽": {
+    icon: "eco",
+    category: "태몽",
+    tags: ["길몽", "풍요"],
+  },
+  "복숭아를 얻는 태몽": {
+    icon: "eco",
+    category: "태몽",
+    tags: ["장수", "건강"],
+  },
+  "산삼을 캐는 태몽": {
+    icon: "eco",
+    category: "태몽",
+    tags: ["귀함", "건강"],
+  },
+  "곰이 나오는 태몽": {
+    icon: "pets",
+    category: "태몽",
+    tags: ["건강", "끈기"],
   },
 };
 
