@@ -198,7 +198,10 @@ export default function DreamsPage() {
           <div className="flex items-center bg-surface-container-high/50 rounded-full p-1 mr-2 border border-white/10 shrink-0">
             <button
               type="button"
-              onClick={() => setView("list")}
+              onClick={() => {
+                setView("list");
+                setSelectedDate(null);
+              }}
               className={`px-3 py-1 rounded-full font-label-sm text-label-sm transition-all flex items-center gap-1 ${
                 view === "list"
                   ? "bg-primary text-on-primary"
@@ -481,6 +484,7 @@ export default function DreamsPage() {
           </div>
         )}
 
+        {view === "list" && (
         <div className="space-y-4">
           {dreams === null && (
             <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
@@ -576,8 +580,9 @@ export default function DreamsPage() {
             );
           })}
         </div>
+        )}
 
-        {hasMore && filteredDreams.length > 0 && (
+        {view === "list" && hasMore && filteredDreams.length > 0 && (
           <div className="mt-stack-lg flex justify-center">
             <button
               type="button"
