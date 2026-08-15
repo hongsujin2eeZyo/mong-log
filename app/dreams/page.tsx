@@ -434,10 +434,8 @@ export default function DreamsPage() {
                               AI 분석 요약
                             </span>
                           </div>
-                          <p className="text-on-surface-variant text-sm leading-relaxed">
-                            {selectedDayDream.interpretation.length > 120
-                              ? `${selectedDayDream.interpretation.slice(0, 120)}...`
-                              : selectedDayDream.interpretation}
+                          <p className="text-on-surface-variant text-sm leading-relaxed whitespace-pre-line">
+                            {selectedDayDream.interpretation}
                           </p>
                         </div>
                       )}
@@ -475,16 +473,6 @@ export default function DreamsPage() {
                           </div>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setView("list");
-                          setExpandedId(selectedDayDream.id);
-                        }}
-                        className="w-full mt-stack-sm py-4 bg-gradient-to-r from-primary to-inverse-primary text-on-primary font-bold rounded-xl shadow-lg shadow-primary/30 hover:scale-[1.02] active:scale-95 transition-all"
-                      >
-                        전체 기록 보기
-                      </button>
                     </div>
                   </div>
                 )}
