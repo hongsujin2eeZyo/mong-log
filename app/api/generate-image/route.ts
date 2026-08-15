@@ -30,12 +30,18 @@ export async function POST(request: NextRequest) {
     // 해당 기록에 이미지를 함께 저장한다. RLS 덕분에 본인 기록만 갱신할 수 있다.
     if (typeof dream_id === "string" && dream_id) {
       const db = getScopedSupabase(request);
-      const { error: updateError } = await db
+      const { data: updated, error: updateError } = await db
         .from("dreams")
         .update({ image_url: imageUrl })
-        .eq("id", dream_id);
+        .eq("id", dream_id)
+        .select("id");
       if (updateError) {
         console.error("이미지 저장 실패:", updateError.message);
+      } else if (!updated || updated.length === 0) {
+        // RLS 정책에 막히면 에러 없이 0건 처리로 조용히 넘어가므로, 명시적으로 로그를 남긴다.
+        console.error(
+          `이미지 저장 실패: dream_id=${dream_id}에 해당하는 행을 찾지 못했거나 권한이 없습니다.`,
+        );
       }
     }
 
