@@ -14,6 +14,7 @@ export interface InterpretResult {
   dream_id: string | null;
   saved: boolean;
   save_error?: string;
+  image_url?: string | null;
 }
 
 /** /result 페이지로 해석 결과를 넘길 때 쓰는 sessionStorage 키 */

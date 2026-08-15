@@ -23,6 +23,11 @@ export default function ResultPage() {
   const [result, setResult] = useState<InterpretResult | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [video, setVideo] = useState<RecommendedVideo | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageStatus, setImageStatus] = useState<"idle" | "loading" | "error">(
+    "idle",
+  );
+  const [imageError, setImageError] = useState<string | null>(null);
 
   useEffect(() => {
     // sessionStorage는 서버에 없으므로, SSR과의 hydration mismatch를 피하려면
@@ -34,11 +39,51 @@ export default function ResultPage() {
       return;
     }
     try {
-      setResult(JSON.parse(raw) as InterpretResult);
+      const parsed = JSON.parse(raw) as InterpretResult;
+      setResult(parsed);
+      setImageUrl(parsed.image_url ?? null);
     } catch {
       setNotFound(true);
     }
   }, []);
+
+  async function handleGenerateImage() {
+    if (!result) return;
+    setImageStatus("loading");
+    setImageError(null);
+
+    try {
+      const session = await ensureAnonymousSession();
+      const res = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          elements: result.elements,
+          emotion_tone: result.emotion_tone,
+          dream_id: result.dream_id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error ?? "이미지 생성에 실패했습니다.");
+      }
+
+      setImageUrl(data.image_url);
+      setImageStatus("idle");
+      sessionStorage.setItem(
+        RESULT_STORAGE_KEY,
+        JSON.stringify({ ...result, image_url: data.image_url }),
+      );
+    } catch (err) {
+      setImageError(
+        err instanceof Error ? err.message : "알 수 없는 오류가 발생했습니다.",
+      );
+      setImageStatus("error");
+    }
+  }
 
   useEffect(() => {
     if (
@@ -180,6 +225,49 @@ export default function ResultPage() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* 분위기 이미지 */}
+          <div className="mt-stack-lg">
+            {imageUrl ? (
+              <div className="rounded-3xl overflow-hidden border border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="w-full h-auto object-cover"
+                  src={imageUrl}
+                  alt="꿈의 분위기를 표현한 이미지"
+                />
+              </div>
+            ) : (
+              <div className="bg-surface/20 backdrop-blur-2xl border border-white/10 rounded-3xl p-stack-md flex flex-col items-center text-center gap-3">
+                <span className="material-symbols-outlined text-primary text-4xl">
+                  image
+                </span>
+                <p className="text-on-surface-variant font-body-md text-body-md">
+                  이 꿈의 분위기를 담은 이미지를 만들어볼까요?
+                </p>
+                <button
+                  type="button"
+                  onClick={handleGenerateImage}
+                  disabled={imageStatus === "loading"}
+                  className="px-6 py-3 rounded-full bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-fixed font-label-md text-label-md font-bold active:scale-95 disabled:opacity-60 flex items-center gap-2"
+                >
+                  <span
+                    className={`material-symbols-outlined ${imageStatus === "loading" ? "animate-spin" : ""}`}
+                  >
+                    {imageStatus === "loading" ? "sync" : "auto_awesome"}
+                  </span>
+                  {imageStatus === "loading"
+                    ? "생성 중..."
+                    : "분위기 이미지 생성하기"}
+                </button>
+                {imageError && (
+                  <p className="text-error font-label-sm text-label-sm">
+                    {imageError}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* 감정 케어: 수면 유도 영상 */}

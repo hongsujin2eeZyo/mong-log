@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateDreamImage } from "@/lib/image-gen";
+import { getScopedSupabase } from "@/lib/supabase";
 
 export async function POST(request: NextRequest) {
-  const { elements, emotion_tone } = await request.json();
+  const { elements, emotion_tone, dream_id } = await request.json();
 
   if (
     !Array.isArray(elements) ||
@@ -24,6 +25,20 @@ export async function POST(request: NextRequest) {
 
   try {
     const imageUrl = await generateDreamImage(prompt);
+
+    // dream_id가 있으면(꿈이 이미 저장된 상태라면) 나중에 꿈 목록/달력에서도 볼 수 있도록
+    // 해당 기록에 이미지를 함께 저장한다. RLS 덕분에 본인 기록만 갱신할 수 있다.
+    if (typeof dream_id === "string" && dream_id) {
+      const db = getScopedSupabase(request);
+      const { error: updateError } = await db
+        .from("dreams")
+        .update({ image_url: imageUrl })
+        .eq("id", dream_id);
+      if (updateError) {
+        console.error("이미지 저장 실패:", updateError.message);
+      }
+    }
+
     return NextResponse.json({ image_url: imageUrl });
   } catch (err) {
     console.error(err);
