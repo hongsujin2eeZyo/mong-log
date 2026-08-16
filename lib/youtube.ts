@@ -17,8 +17,8 @@ interface YouTubeSearchResponse {
   }[];
 }
 
-/** 수면 유도용 유튜브 영상을 검색한다. */
-export async function searchSleepVideos(
+/** 마음을 다독여주는 힐링/치유 유튜브 영상을 검색한다. */
+export async function searchCalmingVideos(
   query: string,
   maxResults = 5,
 ): Promise<VideoResult[]> {

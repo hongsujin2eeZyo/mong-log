@@ -35,6 +35,13 @@ const INTERPRET_LOADING_MESSAGES = [
   "당신만을 위한 문장을 고르는 중...",
 ];
 
+interface CareVideo {
+  videoId: string;
+  title: string;
+  thumbnailUrl: string;
+  url: string;
+}
+
 function sanitizeTag(input: string): string {
   return input.replace(/^#/, "").trim();
 }
@@ -66,6 +73,27 @@ export default function Home() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [careVideo, setCareVideo] = useState<CareVideo | null>(null);
+  const [careStatus, setCareStatus] = useState<"idle" | "loading" | "error">(
+    "idle",
+  );
+
+  async function handleFetchCareVideo() {
+    setCareStatus("loading");
+    try {
+      const res = await fetch("/api/recommend-video");
+      const data = await res.json();
+      if (!res.ok || !data.videos?.length) {
+        throw new Error(data.error ?? "추천할 영상을 찾지 못했어요.");
+      }
+      const randomIndex = Math.floor(Math.random() * data.videos.length);
+      setCareVideo(data.videos[randomIndex]);
+      setCareStatus("idle");
+    } catch {
+      setCareStatus("error");
+    }
+  }
 
   // 떠다니는 별빛 파티클 배경 효과
   useEffect(() => {
@@ -308,34 +336,90 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-stack-lg grid grid-cols-1 md:grid-cols-3 gap-4 mb-stack-lg">
+        <div className="mt-stack-lg grid grid-cols-1 md:grid-cols-5 gap-4 mb-stack-lg">
           <Link
             href="/dictionary"
-            className="md:col-span-2 glass-panel p-stack-sm rounded-xl flex items-center gap-4 hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10 active:scale-[0.98]"
+            className="md:col-span-2 h-44 glass-panel p-stack-sm rounded-xl flex flex-col items-center justify-center text-center gap-3 hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10 active:scale-[0.98]"
           >
-            <div className="w-16 h-16 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-primary text-3xl group-hover:scale-110 transition-transform">
-                auto_stories
-              </span>
-            </div>
+            <span className="material-symbols-outlined text-primary text-4xl shrink-0 group-hover:scale-110 transition-transform">
+              auto_stories
+            </span>
             <div>
-              <h3 className="font-headline-md text-headline-md text-primary mb-1">
+              <h3 className="font-headline-md text-base text-primary mb-1">
                 인기 꿈 사전
               </h3>
-              <p className="text-on-surface-variant text-label-md">
+              <p className="text-on-surface-variant font-label-sm text-label-sm">
                 사람들이 가장 많이 찾아보는 꿈의 의미
               </p>
             </div>
           </Link>
-          <Link
-            href="/patterns"
-            className="glass-panel p-stack-sm rounded-xl flex flex-col items-center justify-center text-center hover:bg-white/5 transition-all cursor-pointer group bg-white/5 backdrop-blur-xl border border-white/10 active:scale-[0.98]"
-          >
-            <span className="material-symbols-outlined text-secondary text-2xl mb-2 group-hover:rotate-12 transition-transform">
-              insights
-            </span>
-            <span className="font-label-md text-on-surface">분석 트렌드</span>
-          </Link>
+          <div className="md:col-span-3 h-44 glass-panel rounded-xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden relative flex flex-col">
+            {careVideo ? (
+              <a
+                href={careVideo.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col h-full group"
+              >
+                <div className="relative w-full flex-1 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={careVideo.thumbnailUrl}
+                    alt={careVideo.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="material-symbols-outlined text-white text-[36px] drop-shadow-lg">
+                      play_circle
+                    </span>
+                  </div>
+                </div>
+                <p className="shrink-0 p-stack-sm text-on-surface font-label-md text-label-md line-clamp-2">
+                  {careVideo.title}
+                </p>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFetchCareVideo}
+                disabled={careStatus === "loading"}
+                className="w-full h-full flex flex-col items-center justify-center text-center gap-3 p-stack-sm hover:bg-white/5 transition-all cursor-pointer group active:scale-[0.98] disabled:cursor-wait"
+              >
+                <span
+                  className={`material-symbols-outlined text-secondary text-4xl shrink-0 transition-transform ${careStatus === "loading" ? "animate-spin" : "group-hover:scale-110"}`}
+                >
+                  {careStatus === "loading" ? "sync" : "headphones"}
+                </span>
+                <div>
+                  <h3 className="font-headline-md text-base text-secondary mb-1">
+                    감정 케어
+                  </h3>
+                  <p className="text-on-surface-variant font-label-sm text-label-sm">
+                    {careStatus === "loading"
+                      ? "잔잔한 음악을 찾는 중..."
+                      : careStatus === "error"
+                        ? "영상을 못 찾았어요. 다시 눌러주세요"
+                        : "불안한 꿈을 꿨나요? 마음을 다독여줄 음악을 들어보세요"}
+                  </p>
+                </div>
+              </button>
+            )}
+            {careVideo && (
+              <button
+                type="button"
+                onClick={handleFetchCareVideo}
+                disabled={careStatus === "loading"}
+                aria-label="다른 영상 추천받기"
+                className="absolute top-2 right-2 p-1.5 rounded-full bg-black/50 text-white hover:bg-black/70 transition-all active:scale-90"
+              >
+                <span
+                  className={`material-symbols-outlined text-[18px] ${careStatus === "loading" ? "animate-spin" : ""}`}
+                >
+                  refresh
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </main>
 

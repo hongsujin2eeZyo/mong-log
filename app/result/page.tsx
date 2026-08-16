@@ -273,7 +273,7 @@ export default function ResultPage() {
             )}
           </div>
 
-          {/* 감정 케어: 수면 유도 영상 */}
+          {/* 감정 케어: 마음 치유 영상 */}
           {isNegative && video && (
             <div className="mt-stack-lg">
               <div className="flex items-center justify-between mb-4">
@@ -305,14 +305,14 @@ export default function ResultPage() {
                 </div>
                 <div className="flex flex-col justify-center pr-4">
                   <span className="font-label-sm text-label-sm text-secondary-fixed-dim mb-2">
-                    추천 수면 사운드
+                    추천 힐링 사운드
                   </span>
                   <h4 className="font-headline-md text-headline-md text-on-surface mb-2">
                     {video.title}
                   </h4>
                   <p className="font-body-md text-body-md text-on-surface-variant opacity-80">
-                    꿈자리가 사나웠나요? 무의식을 정화하는 사운드로 내일을
-                    준비하세요.
+                    꿈자리가 사나웠나요? 마음을 다독여주는 사운드로 하루를
+                    편안하게 시작해보세요.
                   </p>
                 </div>
               </a>
