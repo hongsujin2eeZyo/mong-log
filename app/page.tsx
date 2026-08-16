@@ -157,6 +157,7 @@ export default function Home() {
         <LoadingOverlay
           title="당신의 꿈을 해석하고 있어요"
           messages={INTERPRET_LOADING_MESSAGES}
+          estimatedDurationMs={14000}
         />
       )}
 

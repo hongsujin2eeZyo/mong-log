@@ -238,6 +238,7 @@ export default function PatternsPage() {
         <LoadingOverlay
           title="패턴을 분석하고 있어요"
           messages={PATTERN_LOADING_MESSAGES}
+          estimatedDurationMs={8000}
         />
       )}
 
