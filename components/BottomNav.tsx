@@ -7,6 +7,7 @@ const BOTTOM_LINKS = [
   { href: "/", label: "홈", icon: "bedtime" },
   { href: "/dreams", label: "기록", icon: "edit_note" },
   { href: "/patterns", label: "분석", icon: "insights" },
+  { href: "/report", label: "리포트", icon: "bar_chart" },
   { href: "/dictionary", label: "사전", icon: "auto_stories" },
 ];
 
@@ -37,13 +38,6 @@ export function BottomNav() {
           </Link>
         );
       })}
-      <a
-        href="#"
-        className="flex flex-col items-center justify-center text-on-surface-variant/50 hover:text-primary/80 transition-all"
-      >
-        <span className="material-symbols-outlined">person</span>
-        <span className="font-label-sm text-label-sm">프로필</span>
-      </a>
     </nav>
   );
 }
