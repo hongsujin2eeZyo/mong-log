@@ -427,6 +427,14 @@ export default function DreamsPage() {
                             </div>
                           )}
                       </div>
+                      <div>
+                        <span className="font-label-sm text-label-sm text-secondary mb-1 block">
+                          내가 기록한 꿈
+                        </span>
+                        <p className="text-on-surface text-sm leading-relaxed whitespace-pre-line">
+                          {selectedDayDream.content}
+                        </p>
+                      </div>
                       {selectedDayDream.interpretation && (
                         <div className="p-4 rounded-lg bg-surface-container-high/50 border border-white/5">
                           <div className="flex items-center gap-3 mb-2">
@@ -544,6 +552,14 @@ export default function DreamsPage() {
                     className="pt-4 mt-4 border-t border-white/5 space-y-4"
                     onClick={(e) => e.stopPropagation()}
                   >
+                    <div>
+                      <span className="font-label-sm text-label-sm text-secondary mb-1 block">
+                        내가 기록한 꿈
+                      </span>
+                      <p className="font-body-md text-body-md text-on-surface leading-relaxed whitespace-pre-line">
+                        {dream.content}
+                      </p>
+                    </div>
                     {dream.image_url && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
