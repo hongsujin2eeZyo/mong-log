@@ -642,7 +642,7 @@ export default function PatternsPage() {
                 <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl overflow-hidden relative group">
                   <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 blur-[100px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
                   <div className="flex flex-col md:flex-row gap-8 items-center relative z-10">
-                    <div className="w-full md:w-1/3 aspect-video rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-primary-container/40 to-secondary-container/40 flex items-center justify-center relative">
+                    <div className="w-full md:w-1/3 shrink-0 aspect-video rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-primary-container/40 to-secondary-container/40 flex items-center justify-center relative">
                       {isDemo ? (
                         <div className="flex flex-col items-center gap-2 text-center px-4">
                           <span
@@ -671,7 +671,7 @@ export default function PatternsPage() {
                         </span>
                       )}
                     </div>
-                    <div className="flex-grow">
+                    <div className="flex-grow min-w-0">
                       <span className="inline-block px-3 py-1 bg-secondary/20 text-secondary-fixed-dim rounded-full text-label-sm mb-4">
                         AI 심층 분석
                       </span>
