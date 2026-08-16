@@ -57,6 +57,59 @@ function dayKey(iso: string): string {
   return kstDateKey(iso);
 }
 
+// dreams.interpretation은 "전통 해몽\n\n심리학적 해석" 형태로 합쳐서 저장되어 있다
+// (app/api/interpret/route.ts 참고). 화면에서는 두 관점을 다시 나눠서 서로 다른
+// 색으로 구분해 보여준다. 옛 형식이라 구분자가 없으면 그대로 한 덩어리로 보여준다.
+function splitInterpretation(
+  text: string,
+): { traditional: string; psychological: string } | null {
+  const idx = text.indexOf("\n\n");
+  if (idx === -1) return null;
+  return {
+    traditional: text.slice(0, idx).trim(),
+    psychological: text.slice(idx + 2).trim(),
+  };
+}
+
+function InterpretationSections({ text }: { text: string }) {
+  const parts = splitInterpretation(text);
+
+  if (!parts) {
+    return (
+      <p className="text-on-surface-variant text-sm leading-relaxed whitespace-pre-line">
+        {text}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <span className="font-label-sm text-label-sm text-primary mb-1 flex items-center gap-1.5">
+          <span className="material-symbols-outlined text-[16px]">
+            psychology
+          </span>
+          심리학적 해석
+        </span>
+        <p className="text-on-surface-variant text-sm leading-relaxed whitespace-pre-line">
+          {parts.psychological}
+        </p>
+      </div>
+      <div>
+        <span className="font-label-sm text-label-sm text-tertiary mb-1 flex items-center gap-1.5">
+          <span className="material-symbols-outlined text-[16px]">
+            auto_stories
+          </span>
+          전통 해몽
+        </span>
+        <p className="text-on-surface-variant text-sm leading-relaxed whitespace-pre-line">
+          {parts.traditional}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function DreamsPage() {
   const { status, session } = useAuthGate();
 
@@ -437,17 +490,12 @@ export default function DreamsPage() {
                       </div>
                       {selectedDayDream.interpretation && (
                         <div className="p-4 rounded-lg bg-surface-container-high/50 border border-white/5">
-                          <div className="flex items-center gap-3 mb-2">
-                            <span className="material-symbols-outlined text-primary">
-                              psychology
-                            </span>
-                            <span className="font-label-md text-label-md text-primary">
-                              AI 분석 요약
-                            </span>
-                          </div>
-                          <p className="text-on-surface-variant text-sm leading-relaxed whitespace-pre-line">
-                            {selectedDayDream.interpretation}
-                          </p>
+                          <span className="font-label-md text-label-md text-on-surface-variant/60 mb-3 block">
+                            AI 분석 요약
+                          </span>
+                          <InterpretationSections
+                            text={selectedDayDream.interpretation}
+                          />
                         </div>
                       )}
                       <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
@@ -572,12 +620,10 @@ export default function DreamsPage() {
                     )}
                     {dream.interpretation && (
                       <div>
-                        <span className="font-label-sm text-label-sm text-primary mb-1 block">
+                        <span className="font-label-sm text-label-sm text-on-surface-variant/60 mb-2 block">
                           AI 분석 리포트
                         </span>
-                        <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed whitespace-pre-line">
-                          {dream.interpretation}
-                        </p>
+                        <InterpretationSections text={dream.interpretation} />
                       </div>
                     )}
                     {dream.elements && dream.elements.length > 0 && (
