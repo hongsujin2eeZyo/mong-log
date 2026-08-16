@@ -79,14 +79,16 @@ export default function DictionaryPage() {
           </p>
           <div className="relative group bg-surface/20 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_0_20px_rgba(192,193,255,0.2)]">
             <input
-              className="w-full rounded-full px-8 py-4 focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-on-surface-variant/50 text-on-surface bg-transparent"
+              className="w-full rounded-full pl-8 pr-16 py-4 focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-on-surface-variant/50 text-on-surface bg-transparent"
               placeholder="어떤 꿈을 꾸셨나요? (예: 이빨, 추락, 불)"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 bg-primary text-on-primary p-2 rounded-full">
-              <span className="material-symbols-outlined">search</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 bg-primary text-on-primary rounded-full">
+              <span className="material-symbols-outlined text-[20px] leading-none">
+                search
+              </span>
             </span>
           </div>
         </div>
