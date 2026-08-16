@@ -45,8 +45,60 @@ interface AnalyzeResponse {
   clusters: ClusterResult[];
   topSymbols: TopSymbol[];
   emotionTrend: EmotionPoint[];
+  topClusterImageUrl?: string | null;
   error?: string;
+  insufficientData?: boolean;
 }
+
+// 꿈이 4개 미만이면 실제 분석은 못 하지만, 어떤 화면이 나오는지 미리 보여주기 위한 예시 데이터.
+// 절대 서버에 저장되거나 진짜 분석 기록으로 취급되지 않는다.
+const DEMO_ANALYZE_RESPONSE: AnalyzeResponse = {
+  totalDreams: 6,
+  clusters: [
+    {
+      clusterId: 0,
+      size: 3,
+      proportion: 0.5,
+      representativeElements: ["학교", "시험", "지각"],
+      dominantEmotionTone: "불안",
+      title: "쫓기는 시험장",
+      insight:
+        "예시 데이터예요. 실제로 분석하면 이렇게 반복되는 상황과 감정을 클러스터로 묶어서 보여드려요.",
+    },
+    {
+      clusterId: 1,
+      size: 2,
+      proportion: 0.33,
+      representativeElements: ["바다", "여행", "친구"],
+      dominantEmotionTone: "설렘",
+      title: "낯선 곳으로의 여행",
+      insight: "예시 데이터예요. 꿈을 4개 이상 기록하면 진짜 결과를 볼 수 있어요.",
+    },
+    {
+      clusterId: 2,
+      size: 1,
+      proportion: 0.17,
+      representativeElements: ["가족"],
+      dominantEmotionTone: "평온",
+      title: "따뜻한 저녁 식탁",
+      insight: "예시 클러스터예요.",
+    },
+  ],
+  topSymbols: [
+    { symbol: "학교", count: 3 },
+    { symbol: "바다", count: 2 },
+    { symbol: "가족", count: 2 },
+    { symbol: "시험", count: 2 },
+  ],
+  emotionTrend: [
+    { date: "demo-1", label: "월", emotionTone: "불안", score: -70 },
+    { date: "demo-2", label: "화", emotionTone: "혼란", score: -20 },
+    { date: "demo-3", label: "수", emotionTone: "평온", score: 60 },
+    { date: "demo-4", label: "목", emotionTone: "설렘", score: 100 },
+    { date: "demo-5", label: "금", emotionTone: "평온", score: 60 },
+    { date: "demo-6", label: "토", emotionTone: "설렘", score: 100 },
+  ],
+};
 
 interface HistoryRun {
   id: string;
@@ -149,6 +201,10 @@ export default function PatternsPage() {
   const [data, setData] = useState<AnalyzeResponse | null>(null);
   const [history, setHistory] = useState<HistoryRun[] | null>(null);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
+  const [insufficientCount, setInsufficientCount] = useState<number | null>(
+    null,
+  );
 
   async function fetchHistory(currentSession: NonNullable<typeof session>) {
     const res = await fetch("/api/analyze-patterns", {
@@ -176,6 +232,7 @@ export default function PatternsPage() {
 
     fetchHistory(session).then((runs) => {
       if (cancelled || !runs) return;
+      setIsDemo(false);
       if (runs.length > 0) {
         setData(runs[0].result);
         setSelectedRunId(runs[0].id);
@@ -196,6 +253,15 @@ export default function PatternsPage() {
   function handleSelectRun(run: HistoryRun) {
     setData(run.result);
     setSelectedRunId(run.id);
+    setIsDemo(false);
+    setStatus("done");
+    setError(null);
+  }
+
+  function handleShowDemo() {
+    setData(DEMO_ANALYZE_RESPONSE);
+    setIsDemo(true);
+    setSelectedRunId(null);
     setStatus("done");
     setError(null);
   }
@@ -204,6 +270,15 @@ export default function PatternsPage() {
     if (!session) return;
     setStatus("loading");
     setError(null);
+    setInsufficientCount(null);
+
+    // 예시 데이터를 보고 있던 상태에서 실제 분석을 시도하면, 성공이든 실패든
+    // 예시 데이터는 정리한다 (그대로 두면 실패 시 에러 박스와 예시 결과가 함께
+    // 보여서 화면이 중첩된 것처럼 보인다).
+    if (isDemo) {
+      setData(null);
+      setIsDemo(false);
+    }
 
     try {
       const res = await fetch("/api/analyze-patterns", {
@@ -213,10 +288,14 @@ export default function PatternsPage() {
       const json: AnalyzeResponse = await res.json();
 
       if (!res.ok) {
+        if (json.insufficientData) {
+          setInsufficientCount(json.totalDreams);
+        }
         throw new Error(json.error ?? "패턴 분석에 실패했습니다.");
       }
 
       setData(json);
+      setIsDemo(false);
       setStatus("done");
 
       const runs = await fetchHistory(session);
@@ -262,9 +341,11 @@ export default function PatternsPage() {
               당신의 꿈을 깊이 읽어보세요
             </h2>
             <p className="text-on-surface-variant max-w-xl">
-              {data
-                ? `최근 기록된 ${data.totalDreams}개의 꿈을 바탕으로 당신의 무의식이 보내는 신호를 분석했습니다. 반복되는 상징과 감정의 변화를 확인하세요.`
-                : "기록된 꿈을 바탕으로 당신의 무의식이 보내는 신호를 분석합니다. 버튼을 눌러 반복되는 상징과 감정의 변화를 확인하세요."}
+              {isDemo
+                ? "지금 보고 계신 건 예시 데이터예요. 꿈을 4개 이상 기록하면 진짜 분석 결과를 볼 수 있어요."
+                : data
+                  ? `최근 기록된 ${data.totalDreams}개의 꿈을 바탕으로 당신의 무의식이 보내는 신호를 분석했습니다. 반복되는 상징과 감정의 변화를 확인하세요.`
+                  : "기록된 꿈을 바탕으로 당신의 무의식이 보내는 신호를 분석합니다. 버튼을 눌러 반복되는 상징과 감정의 변화를 확인하세요."}
             </p>
           </div>
           <button
@@ -281,7 +362,7 @@ export default function PatternsPage() {
               </span>
               {status === "loading"
                 ? "분석 중..."
-                : data
+                : data && !isDemo
                   ? "다시 분석하기"
                   : "분석하기"}
             </span>
@@ -324,9 +405,20 @@ export default function PatternsPage() {
         )}
 
         {status === "error" && error && (
-          <div className="mb-stack-lg p-6 rounded-2xl bg-error-container/10 border border-error/20 flex items-center gap-3">
-            <span className="material-symbols-outlined text-error">error</span>
-            <p className="text-error font-label-md text-label-md">{error}</p>
+          <div className="mb-stack-lg p-6 rounded-2xl bg-error-container/10 border border-error/20 flex flex-col sm:flex-row items-center gap-3">
+            <div className="flex items-center gap-3 flex-1">
+              <span className="material-symbols-outlined text-error">error</span>
+              <p className="text-error font-label-md text-label-md">{error}</p>
+            </div>
+            {insufficientCount !== null && (
+              <button
+                type="button"
+                onClick={handleShowDemo}
+                className="shrink-0 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-on-surface font-label-sm text-label-sm transition-all active:scale-95"
+              >
+                예시로 미리보기
+              </button>
+            )}
           </div>
         )}
 
@@ -339,11 +431,29 @@ export default function PatternsPage() {
               아직 분석된 패턴이 없어요. &ldquo;분석하기&rdquo; 버튼을 눌러 꿈 기록에 숨겨진
               패턴을 찾아보세요.
             </p>
+            <button
+              type="button"
+              onClick={handleShowDemo}
+              className="mt-2 px-5 py-2 rounded-full border border-primary/30 text-primary hover:bg-primary/10 font-label-sm text-label-sm transition-all active:scale-95"
+            >
+              어떤 결과가 나오는지 예시로 보기
+            </button>
           </div>
         )}
 
         {data && (
           <>
+            {isDemo && (
+              <div className="mb-stack-lg p-4 rounded-xl bg-tertiary/10 border border-tertiary/30 flex items-center gap-3">
+                <span className="material-symbols-outlined text-tertiary">
+                  visibility
+                </span>
+                <p className="text-tertiary-fixed-dim font-label-sm text-label-sm">
+                  예시 데이터예요. 실제 분석 결과가 아니에요 — 꿈을 4개 이상
+                  기록하면 진짜 분석을 볼 수 있어요.
+                </p>
+              </div>
+            )}
             {/* Pattern Clusters Grid */}
             <section className="mb-stack-lg">
               <div className="flex items-center gap-2 mb-stack-sm">
@@ -532,13 +642,34 @@ export default function PatternsPage() {
                 <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-3xl overflow-hidden relative group">
                   <div className="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 blur-[100px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
                   <div className="flex flex-col md:flex-row gap-8 items-center relative z-10">
-                    <div className="w-full md:w-1/3 aspect-video rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-primary-container/40 to-secondary-container/40 flex items-center justify-center">
-                      <span
-                        className="material-symbols-outlined text-primary text-6xl"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                      >
-                        psychology
-                      </span>
+                    <div className="w-full md:w-1/3 aspect-video rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-br from-primary-container/40 to-secondary-container/40 flex items-center justify-center relative">
+                      {isDemo ? (
+                        <div className="flex flex-col items-center gap-2 text-center px-4">
+                          <span
+                            className="material-symbols-outlined text-primary text-4xl"
+                            style={{ fontVariationSettings: "'FILL' 1" }}
+                          >
+                            image
+                          </span>
+                          <p className="text-primary-fixed-dim font-label-sm text-label-sm">
+                            여기에 패턴과 맞는 이미지가 생성됩니다
+                          </p>
+                        </div>
+                      ) : data.topClusterImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={data.topClusterImageUrl}
+                          alt={topCluster.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span
+                          className="material-symbols-outlined text-primary text-6xl"
+                          style={{ fontVariationSettings: "'FILL' 1" }}
+                        >
+                          psychology
+                        </span>
+                      )}
                     </div>
                     <div className="flex-grow">
                       <span className="inline-block px-3 py-1 bg-secondary/20 text-secondary-fixed-dim rounded-full text-label-sm mb-4">

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getScopedSupabase } from "@/lib/supabase";
 import { clusterEmbeddings, pickClusterCount } from "@/lib/clustering";
 import { generateClusterInsight } from "@/lib/claude";
+import { generateDreamImage } from "@/lib/image-gen";
 import { EMOTION_SCORE } from "@/lib/emotion-tones";
 import { kstDayStart, kstWeekday } from "@/lib/kst-date";
 
@@ -82,6 +83,8 @@ export async function POST(request: NextRequest) {
       {
         error:
           "패턴 분석을 하기엔 꿈 기록이 너무 적습니다 (최소 4개 필요). 더 기록해보세요.",
+        insufficientData: true,
+        totalDreams: dreams.length,
       },
       { status: 400 },
     );
@@ -139,11 +142,33 @@ export async function POST(request: NextRequest) {
       score: EMOTION_SCORE[d.emotion_tone as string] ?? 0,
     }));
 
+  // 가장 두드러진(가장 큰) 클러스터를 담은 이미지를 자동으로 함께 만들어준다.
+  // 버튼으로 따로 누르게 하지 않고 분석할 때마다 바로 생성하되, 하루 1회 제한 덕분에
+  // 비용도 자연히 하루 1장으로 제한된다. 저비용을 위해 quality를 low로 낮춘다.
+  let topClusterImageUrl: string | null = null;
+  const [topCluster] = clusters;
+  if (topCluster) {
+    try {
+      const prompt =
+        "몽환적이고 초현실적인 일러스트 스타일로 반복되는 꿈의 패턴을 표현한다. " +
+        `패턴 제목: ${topCluster.title}. ` +
+        `핵심 상징: ${topCluster.representativeElements.join(", ")}. ` +
+        `전체적인 감정 톤: ${topCluster.dominantEmotionTone ?? "다양함"}. ` +
+        "부드러운 색감과 상징적인 구도로 표현하고, 사진처럼 사실적이지 않게, 텍스트나 글자는 포함하지 않는다.";
+      topClusterImageUrl = await generateDreamImage(prompt, {
+        quality: "low",
+      });
+    } catch (err) {
+      console.error("패턴 이미지 생성 실패:", err);
+    }
+  }
+
   const result = {
     totalDreams: dreams.length,
     clusters,
     topSymbols,
     emotionTrend,
+    topClusterImageUrl,
   };
 
   if (user) {
