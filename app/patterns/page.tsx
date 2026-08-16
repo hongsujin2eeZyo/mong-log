@@ -686,16 +686,19 @@ export default function PatternsPage() {
                         {Math.round(topCluster.proportion * 100)}%가 이 패턴에
                         속해 있어요.
                       </p>
-                      <div className="flex gap-4">
-                        <Link
-                          href="/report"
-                          className="px-6 py-2 bg-surface-bright border border-white/10 rounded-xl hover:bg-surface-variant transition-colors text-label-md"
-                        >
-                          월간 리포트 보기
-                        </Link>
-                      </div>
                     </div>
                   </div>
+                </div>
+                <div className="flex justify-center mt-6">
+                  <Link
+                    href="/report"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-primary to-secondary text-on-primary-fixed font-bold text-label-md shadow-[0_0_15px_rgba(192,193,255,0.3)] hover:shadow-[0_0_20px_rgba(192,193,255,0.5)] transition-all active:scale-95"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      bar_chart
+                    </span>
+                    월간 리포트 보기
+                  </Link>
                 </div>
               </section>
             )}
