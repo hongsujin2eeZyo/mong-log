@@ -108,7 +108,10 @@ export default function ResultPage() {
         });
         const data = await res.json();
         if (!cancelled && data.recommended && data.videos?.length) {
-          setVideo(data.videos[0]);
+          // 검색 결과 중 항상 첫 번째만 보여주면 검색어가 같을 때 매번 같은 영상이
+          // 뜨기 쉬우므로, 후보 중 하나를 무작위로 골라 보여준다.
+          const randomIndex = Math.floor(Math.random() * data.videos.length);
+          setVideo(data.videos[randomIndex]);
         }
       } catch {
         // 영상 추천은 부가 기능이므로 실패해도 결과 페이지 자체는 그대로 보여준다.

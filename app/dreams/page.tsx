@@ -398,10 +398,10 @@ export default function DreamsPage() {
                       </span>
                     </div>
                     {selectedDayDream.image_url && (
-                      <div className="w-full h-48 rounded-lg mb-stack-sm overflow-hidden relative">
+                      <div className="w-full aspect-square rounded-lg mb-stack-sm overflow-hidden relative">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain bg-black/20"
                           src={selectedDayDream.image_url}
                           alt={selectedDayDream.title ?? ""}
                         />
@@ -547,7 +547,7 @@ export default function DreamsPage() {
                     {dream.image_url && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        className="w-full h-32 object-cover rounded-lg"
+                        className="w-full aspect-square object-contain bg-black/20 rounded-lg"
                         src={dream.image_url}
                         alt={dream.title ?? ""}
                       />
