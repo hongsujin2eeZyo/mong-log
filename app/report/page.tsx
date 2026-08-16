@@ -196,7 +196,7 @@ export default function ReportPage() {
     <div className="font-body-md text-body-md min-h-screen flex flex-col items-center">
       <Header />
 
-      <main className="max-w-[1200px] w-full mx-auto px-margin-desktop py-stack-lg flex-grow">
+      <main className="max-w-[1200px] w-full mx-auto px-4 md:px-margin-desktop py-stack-lg flex-grow">
         {authStatus === "checking" && (
           <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
             확인하는 중...
