@@ -307,7 +307,7 @@ export default function ResultPage() {
                   <span className="font-label-sm text-label-sm text-secondary-fixed-dim mb-2">
                     추천 힐링 사운드
                   </span>
-                  <h4 className="font-headline-md text-headline-md text-on-surface mb-2">
+                  <h4 className="font-headline-md text-base text-on-surface mb-2 line-clamp-2">
                     {video.title}
                   </h4>
                   <p className="font-body-md text-body-md text-on-surface-variant opacity-80">
