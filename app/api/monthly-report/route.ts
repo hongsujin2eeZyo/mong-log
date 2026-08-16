@@ -112,7 +112,20 @@ function buildCharacterNetwork(dreams: DreamRow[]) {
 function buildClusterDistribution(dreams: DreamRow[]) {
   const withEmbedding = dreams.filter((d) => d.embedding);
   const clusterCount = pickClusterCount(withEmbedding.length);
-  if (clusterCount === 0) return null;
+
+  if (clusterCount === 0) {
+    // 진짜 클러스터링(임베딩 기반)을 하기엔 기록이 부족해도, 이미 가지고
+    // 있는 꿈 기록의 키워드만으로 간단히 보여준다.
+    const topElements = buildRanking(dreams.flatMap((d) => d.elements ?? []), 4);
+    if (topElements.length === 0) return null;
+
+    return topElements.map((el, i) => ({
+      clusterId: i,
+      size: el.count,
+      proportion: Math.min(1, el.count / dreams.length),
+      topElement: el.name,
+    }));
+  }
 
   const embeddings = withEmbedding.map((d) => parseEmbedding(d.embedding!));
   const clusterIndices = clusterEmbeddings(embeddings, clusterCount);
