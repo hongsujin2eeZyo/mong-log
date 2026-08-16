@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { symbols, embedding } = await searchSymbols(dreamText);
-    const result = await generateInterpretation(dreamText, symbols);
+    const result = await generateInterpretation(dreamText, symbols, mood);
     const interpretationSources = symbols.map((s) => ({
       symbol: s.symbol,
       traditional_meaning: s.traditional_meaning,

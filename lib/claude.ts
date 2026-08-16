@@ -22,6 +22,7 @@ export interface InterpretationResult {
 export async function generateInterpretation(
   dreamText: string,
   symbols: SymbolMatch[],
+  mood?: string | null,
 ): Promise<InterpretationResult> {
   const symbolContext = symbols.length
     ? symbols
@@ -65,11 +66,17 @@ export async function generateInterpretation(
       "검색 결과에 없는 내용은 지어내지 말고, 제공된 상징 정보를 우선적으로 인용해 해석에 반영하세요. " +
       "title은 꿈 내용을 함축한 시적이고 짧은 제목(15자 내외, 예: '푸른 숲을 유영하는 거대한 고래의 꿈')으로 작성하세요. " +
       "traditional_interpretation은 전통 해몽 관점의 해석 문단, psychological_interpretation은 심리학적 관점의 해석 문단으로 나눠 각각 작성하세요. " +
-      "elements는 꿈에 등장한 핵심 상징/사물/행동을 나열하고, emotion_tone은 꿈 전체의 정서적 톤을 하나로 분류하세요.",
+      "elements는 꿈에 등장한 핵심 상징/사물/행동을 나열하고, emotion_tone은 꿈 전체의 정서적 톤을 하나로 분류하세요. " +
+      "emotion_tone을 정할 때는 꿈 내용에 등장하는 소재(어둠, 추격, 죽음 등)만 보고 기계적으로 부정적으로 판단하지 마세요. " +
+      "꿈속 소재가 다소 강렬하거나 기묘해도 사용자가 실제로 느낀 감정이 평온했다면 '평온'으로 분류해야 합니다. " +
+      "사용자가 기상 시 감정을 직접 남겼다면 그것이 실제 느낀 감정에 대한 가장 강한 근거이므로 이를 최우선으로 반영하고, 없다면 꿈 내용 전반의 정서를 보고 판단하세요.",
     messages: [
       {
         role: "user",
-        content: `꿈 내용: "${dreamText}"\n\n상징 사전 검색 결과:\n${symbolContext}`,
+        content:
+          `꿈 내용: "${dreamText}"\n\n` +
+          `사용자가 기상 시 직접 남긴 감정: ${mood ?? "(기록하지 않음)"}\n\n` +
+          `상징 사전 검색 결과:\n${symbolContext}`,
       },
     ],
   });
