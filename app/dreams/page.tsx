@@ -538,14 +538,16 @@ export default function DreamsPage() {
                 <h3 className="font-headline-md text-headline-md text-on-surface mb-1">
                   {dream.title ?? dream.content.slice(0, 24)}
                 </h3>
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-primary-fixed-dim text-[18px]">
-                    chat_bubble
-                  </span>
-                  <p className="font-body-md text-body-md text-on-surface-variant/70 line-clamp-1">
-                    {dream.content}
-                  </p>
-                </div>
+                {!isExpanded && (
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary-fixed-dim text-[18px]">
+                      chat_bubble
+                    </span>
+                    <p className="font-body-md text-body-md text-on-surface-variant/70 line-clamp-1">
+                      {dream.content}
+                    </p>
+                  </div>
+                )}
 
                 {isExpanded && (
                   <div
