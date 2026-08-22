@@ -99,11 +99,11 @@ const SHOWCASE = [
     height: 944,
   },
   {
-    light: "/landing/screenshot-patterns-light.jpg",
-    dark: "/landing/screenshot-patterns-dark.jpg",
+    light: "/landing/screenshot-patterns-light-v2.jpg",
+    dark: "/landing/screenshot-patterns-dark-v2.jpg",
     label: "패턴 분석",
     width: 1568,
-    height: 778,
+    height: 1280,
   },
   {
     light: "/landing/screenshot-report-light.jpg",
