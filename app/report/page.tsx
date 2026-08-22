@@ -208,8 +208,8 @@ export default function ReportPage() {
         {authStatus === "authed" && (
           <>
         <header className="mb-stack-lg">
-          <h1 className="font-display-lg text-display-lg mb-2 text-primary">
-            월간 리포트
+          <h1 className="font-headline-lg text-headline-lg mb-2 text-primary">
+            한 달간의 꿈 여정
           </h1>
           <p className="text-on-surface-variant font-body-lg text-body-lg">
             {periodLabel
