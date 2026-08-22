@@ -194,9 +194,9 @@ function trendDirectionText(trend: EmotionPoint[]): string {
 
 export default function PatternsPage() {
   const { status: authStatus, session } = useAuthGate();
-  const [status, setStatus] = useState<"idle" | "loading" | "error" | "done">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "checking" | "idle" | "loading" | "error" | "done"
+  >("checking");
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<AnalyzeResponse | null>(null);
   const [history, setHistory] = useState<HistoryRun[] | null>(null);
@@ -225,6 +225,7 @@ export default function PatternsPage() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- 로그아웃 등으로 세션이 사라지면 이전 계정의 기록을 즉시 비워야 한다
       setHistory(null);
       setSelectedRunId(null);
+      setStatus("idle");
       return;
     }
 
@@ -351,7 +352,7 @@ export default function PatternsPage() {
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={status === "loading"}
+            disabled={status === "loading" || status === "checking"}
             className="group relative px-8 py-4 bg-gradient-to-r from-primary to-secondary rounded-xl font-bold text-on-primary-fixed shadow-[0_0_20px_rgba(192,193,255,0.4)] hover:shadow-[0_0_30px_rgba(192,193,255,0.6)] transition-all active:scale-95 overflow-hidden disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <span className="relative z-10 flex items-center gap-2">
@@ -419,6 +420,17 @@ export default function PatternsPage() {
                 예시로 미리보기
               </button>
             )}
+          </div>
+        )}
+
+        {status === "checking" && (
+          <div className="p-stack-lg rounded-3xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-3">
+            <span className="material-symbols-outlined text-primary text-4xl animate-spin">
+              sync
+            </span>
+            <p className="text-on-surface-variant">
+              지난 분석 기록을 불러오는 중...
+            </p>
           </div>
         )}
 
