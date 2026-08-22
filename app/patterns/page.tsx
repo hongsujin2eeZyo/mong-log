@@ -231,7 +231,14 @@ export default function PatternsPage() {
 
     let cancelled = false;
 
-    fetchHistory(session).then((runs) => {
+    // 응답이 너무 빠르면 "불러오는 중" 문구가 화면에 그려지기도 전에 사라져서
+    // 로딩 상태 자체를 인지할 수 없다. 최소 400ms는 보이도록 지연을 맞춰준다.
+    const MIN_CHECKING_MS = 400;
+    const minDelay = new Promise((resolve) =>
+      setTimeout(resolve, MIN_CHECKING_MS),
+    );
+
+    Promise.all([fetchHistory(session), minDelay]).then(([runs]) => {
       if (cancelled || !runs) return;
       setIsDemo(false);
       if (runs.length > 0) {
