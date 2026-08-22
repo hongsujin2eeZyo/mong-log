@@ -222,11 +222,7 @@ export default function DreamsPage() {
     <div className="bg-surface text-on-surface font-body-md min-h-screen flex flex-col">
       <Header />
 
-      <main
-        className={`flex-grow w-full mx-auto px-4 py-stack-lg relative ${
-          view === "calendar" ? "max-w-6xl" : "max-w-3xl"
-        }`}
-      >
+      <main className="flex-grow w-full max-w-[1200px] mx-auto px-4 md:px-margin-desktop py-stack-lg relative">
         {status === "checking" && (
           <p className="text-center py-20 text-on-surface-variant/60 font-label-md text-label-md">
             확인하는 중...

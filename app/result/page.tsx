@@ -19,6 +19,13 @@ interface RecommendedVideo {
   url: string;
 }
 
+const IMAGE_LOADING_MESSAGES = [
+  "꿈의 색감을 고르는 중...",
+  "분위기에 어울리는 구도를 그리는 중...",
+  "무의식의 장면을 캔버스에 담는 중...",
+  "마지막 붓질을 다듬는 중...",
+];
+
 export default function ResultPage() {
   const [result, setResult] = useState<InterpretResult | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -28,6 +35,34 @@ export default function ResultPage() {
     "idle",
   );
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imagePercent, setImagePercent] = useState(0);
+  const [imageMessageIndex, setImageMessageIndex] = useState(0);
+
+  useEffect(() => {
+    if (imageStatus !== "loading") return;
+
+    const messageInterval = setInterval(() => {
+      setImageMessageIndex(
+        (prev) => (prev + 1) % IMAGE_LOADING_MESSAGES.length,
+      );
+    }, 2200);
+
+    // 실제 완료 시점은 알 수 없으므로, 예상 소요시간(estimatedDurationMs)을 기준으로
+    // 처음엔 빠르게, 95%에 가까워질수록 천천히 차오르는 곡선으로 흉내낸다.
+    const estimatedDurationMs = 15000;
+    const tau = estimatedDurationMs / 3;
+    const start = Date.now();
+    const percentInterval = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const next = 95 * (1 - Math.exp(-elapsed / tau));
+      setImagePercent(Math.min(95, next));
+    }, 100);
+
+    return () => {
+      clearInterval(messageInterval);
+      clearInterval(percentInterval);
+    };
+  }, [imageStatus]);
 
   useEffect(() => {
     // sessionStorage는 서버에 없으므로, SSR과의 hydration mismatch를 피하려면
@@ -51,6 +86,8 @@ export default function ResultPage() {
     if (!result) return;
     setImageStatus("loading");
     setImageError(null);
+    setImagePercent(0);
+    setImageMessageIndex(0);
 
     try {
       const session = await ensureAnonymousSession();
@@ -155,6 +192,7 @@ export default function ResultPage() {
 
   return (
     <div className="bg-surface text-on-surface font-body-md min-h-screen flex flex-col">
+
       <Header />
 
       <main className="relative pb-stack-lg flex-1">
@@ -179,7 +217,7 @@ export default function ResultPage() {
           </div>
         </section>
 
-        <div className="max-w-[720px] mx-auto px-6 -mt-10 relative z-20">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-margin-desktop -mt-10 relative z-20">
           {/* 해석 카드 */}
           <div className="bg-surface/20 backdrop-blur-2xl border border-white/10 rounded-3xl p-stack-md relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-[60px]" />
@@ -241,6 +279,37 @@ export default function ResultPage() {
                   alt="꿈의 분위기를 표현한 이미지"
                 />
               </div>
+            ) : imageStatus === "loading" ? (
+              <div className="bg-surface/20 backdrop-blur-2xl border border-white/10 rounded-3xl p-stack-md flex flex-col items-center text-center gap-4">
+                <span
+                  className="material-symbols-outlined text-primary text-4xl animate-pulse"
+                  style={{ fontVariationSettings: "'FILL' 1" }}
+                >
+                  auto_awesome
+                </span>
+                <div>
+                  <p className="font-headline-md text-headline-md text-on-surface mb-1">
+                    분위기 이미지를 그리고 있어요
+                  </p>
+                  <p
+                    key={imageMessageIndex}
+                    className="text-on-surface-variant font-body-md text-body-md animate-[fadeIn_0.4s_ease]"
+                  >
+                    {IMAGE_LOADING_MESSAGES[imageMessageIndex]}
+                  </p>
+                </div>
+                <div className="w-full flex flex-col items-center gap-2">
+                  <div className="w-full max-w-[220px] h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-[width] duration-150 ease-out"
+                      style={{ width: `${imagePercent}%` }}
+                    />
+                  </div>
+                  <span className="font-label-sm text-label-sm text-primary tabular-nums">
+                    {Math.round(imagePercent)}%
+                  </span>
+                </div>
+              </div>
             ) : (
               <div className="bg-surface/20 backdrop-blur-2xl border border-white/10 rounded-3xl p-stack-md flex flex-col items-center text-center gap-3">
                 <span className="material-symbols-outlined text-primary text-4xl">
@@ -252,17 +321,12 @@ export default function ResultPage() {
                 <button
                   type="button"
                   onClick={handleGenerateImage}
-                  disabled={imageStatus === "loading"}
                   className="px-6 py-3 rounded-full bg-gradient-to-r from-primary-container to-secondary-container text-on-primary-fixed font-label-md text-label-md font-bold active:scale-95 disabled:opacity-60 flex items-center gap-2"
                 >
-                  <span
-                    className={`material-symbols-outlined ${imageStatus === "loading" ? "animate-spin" : ""}`}
-                  >
-                    {imageStatus === "loading" ? "sync" : "auto_awesome"}
+                  <span className="material-symbols-outlined">
+                    auto_awesome
                   </span>
-                  {imageStatus === "loading"
-                    ? "생성 중..."
-                    : "분위기 이미지 생성하기"}
+                  분위기 이미지 생성하기
                 </button>
                 {imageError && (
                   <p className="text-error font-label-sm text-label-sm">
