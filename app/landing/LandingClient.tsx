@@ -92,11 +92,11 @@ const SHOWCASE = [
     height: 896,
   },
   {
-    light: "/landing/screenshot-interpret-light-v2.jpg",
-    dark: "/landing/screenshot-interpret-dark-v2.jpg",
+    light: "/landing/screenshot-interpret-light-v3.jpg",
+    dark: "/landing/screenshot-interpret-dark-v3.jpg",
     label: "AI 해석",
-    width: 1511,
-    height: 791,
+    width: 1288,
+    height: 944,
   },
   {
     light: "/landing/screenshot-patterns-light.jpg",
@@ -314,12 +314,12 @@ export function LandingClient() {
               <Image
                 src={
                   isLight
-                    ? "/landing/screenshot-interpret-light-v2.jpg"
-                    : "/landing/screenshot-interpret-dark-v2.jpg"
+                    ? "/landing/screenshot-interpret-light-v3.jpg"
+                    : "/landing/screenshot-interpret-dark-v3.jpg"
                 }
                 alt="몽로그의 꿈 해석 결과 화면"
-                width={1455}
-                height={829}
+                width={1288}
+                height={944}
                 priority
                 className="w-full h-auto rounded-2xl"
               />
@@ -474,7 +474,6 @@ export function LandingClient() {
             </div>
           </Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-            <div className="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-primary-fixed to-tertiary-fixed -translate-y-1/2 z-0" />
             {STEPS.map((step, i) => {
               const tone = TONE_CLASSES[step.tone];
               return (
