@@ -70,7 +70,7 @@ export default function DictionaryPage() {
       <main className="relative z-10 max-w-[1200px] w-full mx-auto px-4 md:px-margin-desktop pt-stack-lg pb-stack-lg flex-grow">
         {/* Search & Hero */}
         <div className="text-center mb-stack-lg max-w-2xl mx-auto">
-          <h1 className="font-display-lg text-display-lg mb-4 text-on-surface">
+          <h1 className="font-display-lg text-[40px] leading-[1.2] tracking-[-0.02em] font-bold mb-4 text-on-surface">
             무의식의 언어, <span className="text-primary">꿈 사전</span>
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant mb-8">
