@@ -340,7 +340,7 @@ export default function ResultPage() {
           {/* 감정 케어: 마음 치유 영상 */}
           {isNegative && video && (
             <div className="mt-stack-lg">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h3 className="font-headline-md text-headline-md">
                   무의식의 안정을 위하여
                 </h3>

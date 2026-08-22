@@ -27,3 +27,30 @@ export async function ensureAnonymousSession(): Promise<Session> {
 
   return data.session;
 }
+
+/**
+ * 구글 OAuth로 로그인한다. 익명 세션(로그인 없이 체험 중)이 있으면 새 계정을
+ * 만드는 대신 그 익명 계정에 구글 계정을 연결해서, 지금까지 기록한 꿈이
+ * user_id 그대로 유지되게 한다.
+ */
+export async function signInWithGoogle(): Promise<{ error: string | null }> {
+  const redirectTo = `${window.location.origin}/auth/callback`;
+
+  const {
+    data: { session: currentSession },
+  } = await supabase.auth.getSession();
+
+  if (currentSession?.user.is_anonymous) {
+    const { error } = await supabase.auth.linkIdentity({
+      provider: "google",
+      options: { redirectTo },
+    });
+    return { error: error?.message ?? null };
+  }
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo },
+  });
+  return { error: error?.message ?? null };
+}

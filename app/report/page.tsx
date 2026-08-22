@@ -203,7 +203,65 @@ export default function ReportPage() {
           </p>
         )}
 
-        {authStatus === "guest" && <AuthGate feature="월간 리포트" />}
+        {authStatus === "guest" && (
+          <AuthGate feature="월간 리포트">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-stack-lg">
+              <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
+                  <span className="material-symbols-outlined text-primary text-3xl">
+                    auto_awesome
+                  </span>
+                </div>
+                <div className="text-on-surface-variant font-label-md text-label-md mb-1">
+                  총 기록된 꿈
+                </div>
+                <div className="text-headline-lg font-headline-lg text-on-surface">
+                  16 <span className="text-body-md font-body-md text-on-surface-variant">건</span>
+                </div>
+              </div>
+              <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
+                  <span className="material-symbols-outlined text-error text-3xl">
+                    dark_mode
+                  </span>
+                </div>
+                <div className="text-on-surface-variant font-label-md text-label-md mb-1">
+                  부정적 감정 꿈
+                </div>
+                <div className="text-headline-lg font-headline-lg text-on-surface">
+                  4 <span className="text-body-md font-body-md text-on-surface-variant">건</span>
+                </div>
+              </div>
+              <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
+                  <span className="material-symbols-outlined text-tertiary text-3xl">
+                    visibility
+                  </span>
+                </div>
+                <div className="text-on-surface-variant font-label-md text-label-md mb-1">
+                  평균 선명도
+                </div>
+                <div className="text-headline-lg font-headline-lg text-on-surface">
+                  74 <span className="text-body-md font-body-md text-on-surface-variant">%</span>
+                </div>
+              </div>
+            </div>
+            <div className="p-stack-md rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
+              <h2 className="font-headline-md text-headline-md text-primary mb-6">
+                감정 변화 추이
+              </h2>
+              <div className="w-full h-40 flex items-end justify-between gap-1 px-4 border-b border-white/10 pb-2">
+                {[40, 30, 60, 80, 55, 90, 70].map((h, i) => (
+                  <div
+                    key={i}
+                    className="w-full rounded-t bg-primary"
+                    style={{ height: `${h}%`, opacity: 0.4 + h / 200 }}
+                  />
+                ))}
+              </div>
+            </div>
+          </AuthGate>
+        )}
 
         {authStatus === "authed" && (
           <>
@@ -235,7 +293,7 @@ export default function ReportPage() {
             {/* Top Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-stack-lg">
               <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                   <span className="material-symbols-outlined text-primary text-3xl">
                     auto_awesome
                   </span>
@@ -258,7 +316,7 @@ export default function ReportPage() {
               </div>
 
               <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                   <span className="material-symbols-outlined text-error text-3xl">
                     dark_mode
                   </span>
@@ -281,7 +339,7 @@ export default function ReportPage() {
               </div>
 
               <div className="p-stack-sm rounded-xl bg-surface-container/20 backdrop-blur-xl border border-white/5">
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                   <span className="material-symbols-outlined text-tertiary text-3xl">
                     visibility
                   </span>

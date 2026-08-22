@@ -140,7 +140,7 @@ export default function DictionaryPage() {
                 onClick={() => setSelected(entry)}
                 className="rounded-xl p-6 cursor-pointer group flex flex-col h-full bg-surface/20 backdrop-blur-xl border border-white/10 transition-all duration-300 hover:bg-surface-variant/20 hover:border-primary/30 hover:-translate-y-1 hover:shadow-[0_8px_32px_0_rgba(192,193,255,0.1)]"
               >
-                <div className="flex justify-between items-start mb-4">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
                   <div
                     className={`w-12 h-12 rounded-lg ${theme.chip} flex items-center justify-center ${theme.icon} shadow-[0_0_15px_rgba(192,193,255,0.3)]`}
                   >

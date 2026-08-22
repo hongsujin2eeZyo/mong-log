@@ -40,6 +40,28 @@ const MOOD_LABELS: Record<string, { label: string; icon: string }> = {
   악몽: { label: "매우 나쁨", icon: "sentiment_very_dissatisfied" },
 };
 
+// 로그인 안내 카드 뒤에 블러 처리해서 보여줄 예시 데이터. 실제 기록이 아니다.
+const DEMO_DREAMS = [
+  {
+    date: "2026. 8. 21.",
+    icon: "auto_awesome",
+    title: "하늘을 유영하는 고래의 등에 올라",
+    content: "커다란 고래의 등에 올라 하늘을 자유롭게 날아다니는 꿈을 꿨다...",
+  },
+  {
+    date: "2026. 8. 19.",
+    icon: "cloud",
+    title: "오래된 학교 복도를 걷는 꿈",
+    content: "친구랑 오래된 학교 복도를 천천히 걸으며 이런저런 얘기를 나눴다...",
+  },
+  {
+    date: "2026. 8. 17.",
+    icon: "bolt",
+    title: "시험에 늦는 꿈",
+    content: "시험 시작 시간이 다 됐는데 교실을 못 찾아서 복도를 헤맸다...",
+  },
+];
+
 const DREAM_SELECT_COLUMNS =
   "id, title, content, interpretation, elements, emotion_tone, memory_vividness, image_url, created_at";
 
@@ -229,7 +251,41 @@ export default function DreamsPage() {
           </p>
         )}
 
-        {status === "guest" && <AuthGate feature="꿈 목록" />}
+        {status === "guest" && (
+          <AuthGate feature="꿈 목록">
+            <div className="space-y-4">
+              {DEMO_DREAMS.map((dream) => (
+                <div
+                  key={dream.title}
+                  className="glass-panel p-6 rounded-xl bg-white/5 backdrop-blur-xl border border-white/10"
+                >
+                  <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
+                    <span className="font-label-sm text-label-sm text-secondary-fixed-dim bg-secondary-container/20 px-2 py-0.5 rounded">
+                      {dream.date}
+                    </span>
+                    <span
+                      className="material-symbols-outlined text-tertiary-fixed-dim"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      {dream.icon}
+                    </span>
+                  </div>
+                  <h3 className="font-headline-md text-headline-md text-on-surface mb-1">
+                    {dream.title}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary-fixed-dim text-[18px]">
+                      chat_bubble
+                    </span>
+                    <p className="font-body-md text-body-md text-on-surface-variant/70 line-clamp-1">
+                      {dream.content}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AuthGate>
+        )}
 
         {status === "authed" && (
           <>
@@ -327,7 +383,7 @@ export default function DreamsPage() {
             {/* 달력 */}
             <div className="lg:col-span-8">
               <div className="glass-panel rounded-xl p-stack-md bg-white/5 backdrop-blur-xl border border-white/10">
-                <div className="flex items-center justify-between mb-stack-md">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-stack-md">
                   <div className="flex items-center gap-4">
                     <h3 className="font-headline-md text-headline-md text-primary">
                       {calendar.year}년 {calendar.month + 1}월
@@ -438,7 +494,7 @@ export default function DreamsPage() {
                   </div>
                 ) : (
                   <div>
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <h3 className="font-headline-md text-headline-md text-primary">
                         상세 정보
                       </h3>
@@ -568,7 +624,7 @@ export default function DreamsPage() {
                   isExpanded ? "border-primary/40" : "border-white/10"
                 }`}
               >
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
                   <span className="font-label-sm text-label-sm text-secondary-fixed-dim bg-secondary-container/20 px-2 py-0.5 rounded">
                     {formatDate(dream.created_at)}
                   </span>

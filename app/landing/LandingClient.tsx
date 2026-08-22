@@ -11,23 +11,23 @@ const TONE_CLASSES: Record<
 > = {
   primary: {
     badge: "bg-primary/10 text-primary",
-    ring: "bg-primary-fixed",
-    text: "text-primary",
+    ring: "bg-primary-container",
+    text: "text-on-primary-container",
   },
   secondary: {
     badge: "bg-secondary/10 text-secondary",
-    ring: "bg-secondary-fixed",
-    text: "text-secondary",
+    ring: "bg-secondary-container",
+    text: "text-on-secondary-container",
   },
   tertiary: {
     badge: "bg-tertiary/10 text-tertiary",
-    ring: "bg-tertiary-fixed",
-    text: "text-tertiary",
+    ring: "bg-tertiary-container",
+    text: "text-on-tertiary-container",
   },
   error: {
     badge: "bg-error/10 text-error",
-    ring: "bg-error-container/50",
-    text: "text-error",
+    ring: "bg-error-container",
+    text: "text-on-error-container",
   },
 };
 
@@ -232,25 +232,25 @@ export function LandingClient() {
       {/* Nav */}
       <nav className="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl border-b border-white/20 shadow-[0_8px_30px_rgba(139,92,246,0.1)]">
         <div className="flex justify-between items-center px-4 md:px-margin-desktop max-w-[1200px] mx-auto h-20">
-          <span className="font-headline-lg text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-tertiary-container animate-gradient-text">
+          <span className="font-headline-lg text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-tertiary-container animate-gradient-text whitespace-nowrap">
             MongLog
           </span>
           <div className="hidden md:flex gap-8">
             <a
               href="#features"
-              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md"
+              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md whitespace-nowrap"
             >
               기능
             </a>
             <a
               href="#showcase"
-              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md"
+              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md whitespace-nowrap"
             >
               실제 화면
             </a>
             <a
               href="#faq"
-              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md"
+              className="text-on-surface-variant/80 hover:text-primary transition-all duration-300 font-label-md text-label-md whitespace-nowrap"
             >
               FAQ
             </a>

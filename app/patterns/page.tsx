@@ -338,7 +338,53 @@ export default function PatternsPage() {
           </p>
         )}
 
-        {authStatus === "guest" && <AuthGate feature="패턴 분석" />}
+        {authStatus === "guest" && (
+          <AuthGate feature="패턴 분석">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+              {DEMO_ANALYZE_RESPONSE.clusters.map((cluster, i) => {
+                const theme = CLUSTER_THEMES[i % CLUSTER_THEMES.length];
+                const icon = pickClusterIcon(cluster, i);
+                return (
+                  <div
+                    key={cluster.clusterId}
+                    className="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex flex-col gap-4"
+                  >
+                    <div className="flex flex-wrap justify-between items-start gap-2">
+                      <div className={`p-3 ${theme.chip} rounded-xl`}>
+                        <span
+                          className={`material-symbols-outlined ${theme.icon}`}
+                        >
+                          {icon}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-3 py-1 bg-surface-container rounded-full text-label-sm ${theme.badge}`}
+                      >
+                        {cluster.size}회 기록
+                      </span>
+                    </div>
+                    <div>
+                      <h4 className="font-headline-md text-xl mb-1">
+                        {cluster.title}
+                      </h4>
+                      <p className="text-on-surface-variant text-body-md italic">
+                        주요 감정: {cluster.dominantEmotionTone ?? "다양함"}
+                      </p>
+                    </div>
+                    <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full ${theme.bar}`}
+                        style={{
+                          width: `${Math.round(cluster.proportion * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </AuthGate>
+        )}
 
         {authStatus === "authed" && (
           <>
@@ -494,7 +540,7 @@ export default function PatternsPage() {
                       key={cluster.clusterId}
                       className={`bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex flex-col gap-4 transition-all hover:bg-white/10 hover:-translate-y-1 ${isRarest ? "shimmer-border" : ""}`}
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex flex-wrap justify-between items-start gap-2">
                         <div className={`p-3 ${theme.chip} rounded-xl`}>
                           <span className={`material-symbols-outlined ${theme.icon}`}>
                             {icon}
