@@ -223,7 +223,7 @@ export function LandingClient() {
 
   return (
     <div
-      className={`${isLight ? "landing-light-theme" : ""} bg-surface text-on-surface font-body-md min-h-screen overflow-x-hidden relative transition-colors duration-300`}
+      className={`${isLight ? "landing-light-theme" : "landing-dark-theme"} bg-surface text-on-surface font-body-md min-h-screen overflow-x-hidden relative transition-colors duration-300`}
     >
       <div className="ambient-glow absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-primary -z-10 animate-pulse" />
       <div className="ambient-glow absolute top-[30%] right-[-200px] w-[600px] h-[600px] bg-tertiary-container -z-10 animate-pulse" />
