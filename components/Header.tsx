@@ -17,7 +17,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-surface/10 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_32px_0_rgba(192,193,255,0.1)] w-full">
-      <div className="flex justify-between items-center w-full px-margin-desktop py-unit max-w-[1200px] mx-auto">
+      <div className="flex justify-between items-center w-full px-4 md:px-margin-desktop py-unit max-w-[1200px] mx-auto">
         <Link
           href="/"
           className="font-headline-lg text-headline-md font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-fixed-dim to-secondary tracking-tight"
