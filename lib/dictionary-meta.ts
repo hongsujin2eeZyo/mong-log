@@ -6,7 +6,8 @@ export const DICTIONARY_CATEGORIES = [
   "성취/전환",
   "태몽",
   "재물",
-  "관계",
+  "사람",
+  "연애",
 ] as const;
 
 export type DictionaryCategory = (typeof DICTIONARY_CATEGORIES)[number];
@@ -320,33 +321,33 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
   },
   "옛 애인이 나오는 꿈": {
     icon: "history",
-    category: "관계",
+    category: "연애",
     tags: ["미련", "회상"],
   },
   "짝사랑하는 사람이 나오는 꿈": {
     icon: "favorite_border",
-    category: "관계",
+    category: "연애",
     tags: ["갈망", "설렘"],
   },
   "죽은 사람이 나오는 꿈": {
     icon: "self_improvement",
-    category: "관계",
+    category: "사람",
     tags: ["그리움", "애도"],
     caution: true,
   },
   "아기를 안는 꿈": {
     icon: "child_friendly",
-    category: "관계",
+    category: "사람",
     tags: ["새로운 시작", "돌봄"],
   },
   "낯선 사람과 싸우는 꿈": {
     icon: "sports_kabaddi",
-    category: "관계",
+    category: "사람",
     tags: ["내적 갈등", "스트레스"],
   },
   "부모님이 우는 꿈": {
     icon: "sentiment_very_dissatisfied",
-    category: "관계",
+    category: "사람",
     tags: ["걱정", "죄책감"],
   },
   "화장실을 못 찾는 꿈": {
@@ -396,7 +397,7 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
   },
   "반지를 잃어버리는 꿈": {
     icon: "diamond",
-    category: "관계",
+    category: "연애",
     tags: ["관계 불안", "손실"],
   },
   "신발을 잃어버리는 꿈": {
@@ -449,6 +450,47 @@ export const DICTIONARY_META: Record<string, DictionaryMeta> = {
     icon: "pets",
     category: "태몽",
     tags: ["건강", "끈기"],
+  },
+  "고백하는 꿈": {
+    icon: "favorite",
+    category: "연애",
+    tags: ["진심", "설렘"],
+  },
+  "이별하는 꿈": {
+    icon: "heart_broken",
+    category: "연애",
+    tags: ["관계 정리", "불안"],
+  },
+  "애인이 바람피우는 꿈": {
+    icon: "psychology_alt",
+    category: "연애",
+    tags: ["관계 불안", "애착"],
+    caution: true,
+  },
+  "소개팅하는 꿈": {
+    icon: "handshake",
+    category: "연애",
+    tags: ["새 인연", "기대감"],
+  },
+  "키스하는 꿈": {
+    icon: "favorite",
+    category: "연애",
+    tags: ["친밀감", "갈망"],
+  },
+  "옛 애인과 재회하는 꿈": {
+    icon: "history",
+    category: "연애",
+    tags: ["미련", "정리"],
+  },
+  "프러포즈를 받는 꿈": {
+    icon: "diamond",
+    category: "연애",
+    tags: ["확신", "기대"],
+  },
+  "연예인과 사귀는 꿈": {
+    icon: "star",
+    category: "연애",
+    tags: ["동경", "이상"],
   },
 };
 
