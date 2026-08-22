@@ -373,7 +373,7 @@ export default function DreamsPage() {
                   ))}
                   {calendar.cells.map((cell, i) => {
                     if (cell.day === null) {
-                      return <div key={i} className="bg-surface/30 h-24 sm:h-32" />;
+                      return <div key={i} className="bg-surface/30 aspect-square" />;
                     }
                     const dayDreams = cell.key ? dreamsByDay.get(cell.key) : undefined;
                     const first = dayDreams?.[0];
@@ -384,7 +384,7 @@ export default function DreamsPage() {
                         key={cell.key}
                         disabled={!first}
                         onClick={() => setSelectedDate(cell.key)}
-                        className={`relative group h-24 sm:h-32 p-3 text-left border border-white/5 transition-colors ${
+                        className={`relative group aspect-square p-1.5 sm:p-3 text-left border border-white/5 transition-colors ${
                           isSelected
                             ? "bg-primary/10 ring-2 ring-inset ring-primary"
                             : first
@@ -393,14 +393,14 @@ export default function DreamsPage() {
                         }`}
                       >
                         <span
-                          className={`font-label-md ${isSelected ? "text-primary font-bold" : "text-on-surface-variant"}`}
+                          className={`font-label-md text-[11px] sm:text-label-md ${isSelected ? "text-primary font-bold" : "text-on-surface-variant"}`}
                         >
                           {cell.day}
                         </span>
                         {first && (
-                          <div className="mt-2 flex flex-col items-center gap-1">
+                          <div className="mt-1 sm:mt-2 flex flex-col items-center gap-1">
                             <span
-                              className="material-symbols-outlined text-primary text-lg"
+                              className="material-symbols-outlined text-primary text-sm sm:text-lg"
                               style={{
                                 filter:
                                   "drop-shadow(0 0 4px rgba(192, 193, 255, 0.8))",
