@@ -232,7 +232,7 @@ export default function Home() {
             <span className="block text-primary-fixed font-label-md text-label-md mb-3">
               꿈을 꿀 때 어떤 기분이었나요?
             </span>
-            <div className="flex flex-nowrap gap-2 overflow-x-auto py-2 -my-2">
+            <div className="flex flex-wrap gap-2 py-2 -my-2">
               {MOOD_OPTIONS.map((mood) => {
                 const isSelected = selectedMood === mood.label;
                 return (
@@ -245,7 +245,7 @@ export default function Home() {
                       )
                     }
                     aria-pressed={isSelected}
-                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-full border-2 transition-all font-label-md text-label-md active:scale-95 ${
+                    className={`shrink-0 flex items-center justify-center gap-2 px-4 py-2 rounded-full border-2 transition-all font-label-md text-label-md whitespace-nowrap active:scale-95 ${
                       isSelected
                         ? "bg-primary/20 border-primary text-primary font-bold shadow-[0_0_15px_rgba(192,193,255,0.4)] scale-105"
                         : "glass-panel border-primary/20 text-on-surface-variant hover:bg-primary/10 hover:border-primary/50"

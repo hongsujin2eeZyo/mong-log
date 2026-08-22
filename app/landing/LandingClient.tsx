@@ -88,6 +88,8 @@ const SHOWCASE = [
     light: "/landing/screenshot-record-light.jpg",
     dark: "/landing/screenshot-record-dark.jpg",
     label: "꿈 기록",
+    description:
+      "오늘 꾼 꿈을 편하게 텍스트로 적어보세요. 날짜는 자동으로 태그되고, 기상 시 느낀 기분과 기억의 선명도(1~5점), 등장인물·장소 태그까지 함께 남길 수 있어요. 로그인 없이도 첫 기록은 바로 체험할 수 있어요.",
     width: 1332,
     height: 896,
   },
@@ -95,13 +97,26 @@ const SHOWCASE = [
     light: "/landing/screenshot-interpret-light-v3.jpg",
     dark: "/landing/screenshot-interpret-dark-v3.jpg",
     label: "AI 해석",
+    description:
+      "꿈 상징 사전을 먼저 검색하고, 그 근거를 바탕으로 전통 해몽과 심리학적 해석을 함께 들려드려요.",
     width: 1288,
     height: 944,
+  },
+  {
+    light: "/landing/screenshot-care-light.jpg",
+    dark: "/landing/screenshot-care-dark.jpg",
+    label: "이미지 · 감정 케어",
+    description:
+      "해석을 받은 뒤에는 그 꿈의 분위기를 담은 이미지를 AI로 직접 만들어볼 수 있어요. 감정 톤이 불안이나 악몽으로 분류되면, 마음을 편안하게 다독여줄 수면 유도 음악이나 힐링 영상도 자동으로 추천해드려요.",
+    width: 1568,
+    height: 643,
   },
   {
     light: "/landing/screenshot-patterns-light-v2.jpg",
     dark: "/landing/screenshot-patterns-dark-v2.jpg",
     label: "패턴 분석",
+    description:
+      "쌓인 꿈 기록을 임베딩으로 벡터화한 뒤, 비슷한 상황과 감정끼리 클러스터로 자동으로 묶어드려요. 각 클러스터의 대표 감정과 상징, 짧은 인사이트 문구까지 확인할 수 있고, 버튼 한 번만 누르면 바로 실행돼요.",
     width: 1568,
     height: 1280,
   },
@@ -109,6 +124,8 @@ const SHOWCASE = [
     light: "/landing/screenshot-report-light.jpg",
     dark: "/landing/screenshot-report-dark.jpg",
     label: "월간 리포트",
+    description:
+      "최근 한 달간 기록한 꿈 개수와 부정적 감정 꿈 횟수, 평균 기억 선명도를 통계로 보여주고, 감정 변화 추이 그래프와 자주 등장하는 인물의 관계 네트워크, 꿈 키워드 클러스터 분포까지 시각화해서 한눈에 정리해드려요.",
     width: 1288,
     height: 929,
   },
@@ -116,15 +133,10 @@ const SHOWCASE = [
     light: "/landing/screenshot-dictionary-light.jpg",
     dark: "/landing/screenshot-dictionary-dark.jpg",
     label: "꿈 사전",
+    description:
+      "이빨 빠지는 꿈, 추락하는 꿈처럼 사람들이 자주 궁금해하는 꿈들을 카테고리별로 모아뒀어요. 각 상징마다 전통 해몽과 심리학적 해석을 함께 볼 수 있고, 로그인 없이 검색만으로 바로 찾아볼 수 있어요.",
     width: 1428,
     height: 840,
-  },
-  {
-    light: "/landing/screenshot-care-light.jpg",
-    dark: "/landing/screenshot-care-dark.jpg",
-    label: "이미지 · 감정 케어",
-    width: 1568,
-    height: 643,
   },
 ];
 
@@ -216,6 +228,144 @@ function Reveal({
 
 const LIFT_CARD =
   "transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl";
+
+/**
+ * 가운데 카드만 온전히 보이고 좌우 카드는 살짝 작게 비치는 캐러셀.
+ * 스크롤/스와이프로 카드 하나씩 스냅되며, 가운데에 걸린 카드를
+ * IntersectionObserver(중앙 40% 영역)로 감지해 활성 카드로 표시한다.
+ */
+function ShowcaseCarousel({
+  items,
+  isLight,
+}: {
+  items: typeof SHOWCASE;
+  isLight: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const cards = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-card-index]"),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveIndex(
+              Number(entry.target.getAttribute("data-card-index")),
+            );
+          }
+        });
+      },
+      { root: container, rootMargin: "0px -30% 0px -30%", threshold: 0.6 },
+    );
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
+  function scrollToIndex(index: number) {
+    const container = containerRef.current;
+    if (!container) return;
+    const clamped = Math.max(0, Math.min(items.length - 1, index));
+    container
+      .querySelector<HTMLElement>(`[data-card-index="${clamped}"]`)
+      ?.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+  }
+
+  return (
+    <div className="relative">
+      <div
+        ref={containerRef}
+        className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-6 pb-4 -mx-4 md:mx-0"
+      >
+        <div
+          aria-hidden
+          className="shrink-0 w-[7.5vw] sm:w-[15vw] lg:w-[calc((100%-640px)/2)]"
+        />
+        {items.map((item, i) => {
+          const isActive = i === activeIndex;
+          return (
+            <div
+              key={item.label}
+              data-card-index={i}
+              className={`shrink-0 snap-center w-[85vw] sm:w-[70vw] lg:w-[640px] transition-all duration-500 ease-out ${
+                isActive ? "scale-100 opacity-100" : "scale-90 opacity-40"
+              }`}
+            >
+              <div
+                className={`glass-card rounded-2xl overflow-hidden ${LIFT_CARD}`}
+              >
+                <div className="overflow-hidden">
+                  <Image
+                    src={isLight ? item.light : item.dark}
+                    alt={item.label}
+                    width={item.width}
+                    height={item.height}
+                    className="w-full h-auto"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="font-headline-md text-headline-md mb-2">
+                    {item.label}
+                  </h3>
+                  <p className="font-body-md text-body-md text-on-surface-variant">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div
+          aria-hidden
+          className="shrink-0 w-[7.5vw] sm:w-[15vw] lg:w-[calc((100%-640px)/2)]"
+        />
+      </div>
+
+      <button
+        type="button"
+        onClick={() => scrollToIndex(activeIndex - 1)}
+        disabled={activeIndex === 0}
+        aria-label="이전 화면"
+        className="hidden md:flex absolute left-2 top-[38%] -translate-y-1/2 w-11 h-11 rounded-full bg-surface-container/80 backdrop-blur-xl border border-white/10 items-center justify-center hover:bg-surface-container hover:scale-110 transition-all disabled:opacity-0 disabled:pointer-events-none"
+      >
+        <span className="material-symbols-outlined">chevron_left</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => scrollToIndex(activeIndex + 1)}
+        disabled={activeIndex === items.length - 1}
+        aria-label="다음 화면"
+        className="hidden md:flex absolute right-2 top-[38%] -translate-y-1/2 w-11 h-11 rounded-full bg-surface-container/80 backdrop-blur-xl border border-white/10 items-center justify-center hover:bg-surface-container hover:scale-110 transition-all disabled:opacity-0 disabled:pointer-events-none"
+      >
+        <span className="material-symbols-outlined">chevron_right</span>
+      </button>
+
+      <div className="flex justify-center gap-2 mt-2">
+        {items.map((item, i) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => scrollToIndex(i)}
+            aria-label={`${item.label} 화면으로 이동`}
+            className={`h-2 rounded-full transition-all ${
+              i === activeIndex
+                ? "w-6 bg-primary"
+                : "w-2 bg-on-surface-variant/25 hover:bg-on-surface-variant/50"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function LandingClient() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -414,28 +564,9 @@ export function LandingClient() {
               </h2>
             </div>
           </Reveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SHOWCASE.map((item, i) => (
-              <Reveal key={item.label} delay={i * 100}>
-                <div
-                  className={`glass-card rounded-xl overflow-hidden group ${LIFT_CARD}`}
-                >
-                  <div className="overflow-hidden">
-                    <Image
-                      src={isLight ? item.light : item.dark}
-                      alt={item.label}
-                      width={item.width}
-                      height={item.height}
-                      className="w-full h-auto transition-transform duration-500 group-hover:scale-110"
-                    />
-                  </div>
-                  <p className="text-center font-label-md text-label-md text-on-surface-variant py-3">
-                    {item.label}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={100}>
+            <ShowcaseCarousel items={SHOWCASE} isLight={isLight} />
+          </Reveal>
         </section>
 
         {/* 4. 기술 신뢰 (Social Proof 대체) */}

@@ -335,6 +335,15 @@ body {
   opacity: 0.3;
 }
 
+/* 랜딩페이지 쇼케이스 캐러셀 — 가로 스크롤은 되지만 스크롤바는 숨긴다. */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 .landing-light-theme .glass-card {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(16px);
