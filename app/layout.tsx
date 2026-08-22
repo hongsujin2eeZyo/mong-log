@@ -35,6 +35,7 @@ export default function RootLayout({
     <html
       lang="ko"
       className={`dark ${plusJakartaSans.variable} ${beVietnamPro.variable} ${geistSans.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <head>
         {/*
@@ -46,6 +47,16 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
           rel="stylesheet"
+        />
+        {/* 저장된 테마를 하이드레이션 전에 동기적으로 적용해서, 라이트 모드로
+            저장돼 있던 사용자가 새로고침할 때 다크 화면이 잠깐 번쩍이는 걸 막는다. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              var t = localStorage.getItem("mong-log-theme");
+              if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+            } catch (e) {}`,
+          }}
         />
       </head>
       <body className="min-h-full flex flex-col">{children}</body>

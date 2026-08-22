@@ -262,7 +262,7 @@ export default function ReportPage() {
                   <span className="material-symbols-outlined text-error text-3xl">
                     dark_mode
                   </span>
-                  <span className="text-label-sm font-label-sm text-error-container bg-error/10 px-2 py-1 rounded">
+                  <span className="text-label-sm font-label-sm text-error bg-error/10 px-2 py-1 rounded">
                     {countDeltaText(
                       data.negativeEmotionCount,
                       data.previousPeriod.negativeEmotionCount,

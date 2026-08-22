@@ -19,11 +19,12 @@ interface InterpretResponse extends InterpretResult {
 }
 
 const MOOD_OPTIONS = [
-  { emoji: "✨", label: "신비로운" },
-  { emoji: "😌", label: "평온한" },
-  { emoji: "😰", label: "불안한" },
-  { emoji: "😮", label: "놀라운" },
-  { emoji: "🤔", label: "혼란스러운" },
+  { emoji: "😌", label: "평온" },
+  { emoji: "🥰", label: "설렘" },
+  { emoji: "😢", label: "슬픔" },
+  { emoji: "😰", label: "불안" },
+  { emoji: "🤔", label: "혼란" },
+  { emoji: "😱", label: "악몽" },
 ];
 
 const INTERPRET_LOADING_MESSAGES = [
@@ -191,7 +192,7 @@ export default function Home() {
 
       {/* 배경 그라디언트 + 떠다니는 파티클 */}
       <div className="fixed inset-0 -z-10 opacity-40">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_#1000a9_0%,_transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_var(--color-primary-container)_0%,_transparent_70%)]" />
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-container/20 rounded-full blur-[120px] animate-pulse" />
         <div
           className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-secondary-container/10 rounded-full blur-[150px] animate-pulse"
@@ -231,7 +232,7 @@ export default function Home() {
             <span className="block text-primary-fixed font-label-md text-label-md mb-3">
               꿈을 꿀 때 어떤 기분이었나요?
             </span>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-nowrap gap-2 overflow-x-auto py-2 -my-2">
               {MOOD_OPTIONS.map((mood) => {
                 const isSelected = selectedMood === mood.label;
                 return (
@@ -244,7 +245,7 @@ export default function Home() {
                       )
                     }
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 transition-all font-label-md text-label-md active:scale-95 ${
+                    className={`flex items-center justify-center gap-2 px-4 py-2 rounded-full border-2 transition-all font-label-md text-label-md active:scale-95 ${
                       isSelected
                         ? "bg-primary/20 border-primary text-primary font-bold shadow-[0_0_15px_rgba(192,193,255,0.4)] scale-105"
                         : "glass-panel border-primary/20 text-on-surface-variant hover:bg-primary/10 hover:border-primary/50"
