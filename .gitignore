@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 발표자료 (앱 코드 아님, 커밋 대상 아님)
+monglog-talk.html

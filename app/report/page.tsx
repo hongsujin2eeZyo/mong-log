@@ -67,11 +67,9 @@ function vividnessLabel(pct: number): string {
   return "흐릿함";
 }
 
-function countDeltaText(current: number, previous: number): string {
-  const diff = current - previous;
-  if (previous === 0) return current > 0 ? "이전 기록 없음" : "변화 없음";
-  if (diff === 0) return "지난 기간과 동일";
-  return `지난 기간 대비 ${diff > 0 ? "+" : ""}${diff}건`;
+function negativeRatioText(count: number, total: number): string {
+  if (total === 0) return "데이터 없음";
+  return `전체의 ${Math.round((count / total) * 100)}%`;
 }
 
 function percentDeltaText(current: number, previous: number): string {
@@ -321,10 +319,7 @@ export default function ReportPage() {
                     dark_mode
                   </span>
                   <span className="text-label-sm font-label-sm text-error bg-error/10 px-2 py-1 rounded">
-                    {countDeltaText(
-                      data.negativeEmotionCount,
-                      data.previousPeriod.negativeEmotionCount,
-                    )}
+                    {negativeRatioText(data.negativeEmotionCount, data.totalDreams)}
                   </span>
                 </div>
                 <div className="text-on-surface-variant font-label-md text-label-md mb-1">
