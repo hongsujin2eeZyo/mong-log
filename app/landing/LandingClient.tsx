@@ -244,26 +244,47 @@ function ShowcaseCarousel({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // 카드 너비가 모바일(85vw)과 데스크톱(640px)에서 컨테이너 대비 비율이 크게
+  // 달라서, IntersectionObserver의 rootMargin/threshold 조합으로는 좁은
+  // 화면에서 "가운데에 왔다"는 조건이 아예 충족되지 않는 문제가 있었다.
+  // 대신 스크롤 위치를 기준으로 컨테이너 중앙에 가장 가까운 카드를 직접
+  // 계산하면 화면 크기와 무관하게 항상 정확하게 동작한다.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const cards = Array.from(
-      container.querySelectorAll<HTMLElement>("[data-card-index]"),
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveIndex(
-              Number(entry.target.getAttribute("data-card-index")),
-            );
-          }
-        });
-      },
-      { root: container, rootMargin: "0px -30% 0px -30%", threshold: 0.6 },
-    );
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
+
+    function updateActiveIndex() {
+      if (!container) return;
+      const containerCenter =
+        container.getBoundingClientRect().left + container.clientWidth / 2;
+      const cards = Array.from(
+        container.querySelectorAll<HTMLElement>("[data-card-index]"),
+      );
+      let closestIndex = 0;
+      let closestDistance = Infinity;
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - containerCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = Number(card.getAttribute("data-card-index"));
+        }
+      });
+      setActiveIndex(closestIndex);
+    }
+
+    let rafId: number | null = null;
+    function handleScroll() {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateActiveIndex);
+    }
+
+    updateActiveIndex();
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   function scrollToIndex(index: number) {
